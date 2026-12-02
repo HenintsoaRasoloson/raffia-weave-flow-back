@@ -70,7 +70,8 @@ export class ProductImageResponseDto {
   version?: number;
 
   @ApiPropertyOptional({
-    description: 'URL relative de lecture décompressée (présent sur findOne produit)',
+    description:
+      'URL relative de lecture décompressée (présent sur findOne produit)',
     example: '/products/prd123/images/img123',
   })
   decompressedUrl?: string;

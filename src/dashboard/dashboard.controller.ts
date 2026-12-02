@@ -11,7 +11,9 @@ export class DashboardController {
    * Retourne toutes les données du tableau de bord pour l'accueil
    */
   @Get()
-  async getDashboard(@Query('days') days: string = '30'): Promise<DashboardDto> {
+  async getDashboard(
+    @Query('days') days: string = '30',
+  ): Promise<DashboardDto> {
     const daysNumber = Math.min(Math.max(parseInt(days) || 30, 1), 365);
     return this.dashboardService.getDashboard(daysNumber);
   }

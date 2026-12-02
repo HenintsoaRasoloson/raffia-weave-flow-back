@@ -32,7 +32,9 @@ const ALL_ENTITIES = GlobalSearchQueryDto.AllowedEntities;
 export class SearchService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async globalSearch(query: GlobalSearchQueryDto): Promise<GlobalSearchResponseDto> {
+  async globalSearch(
+    query: GlobalSearchQueryDto,
+  ): Promise<GlobalSearchResponseDto> {
     const startedAt = Date.now();
     const q = prepareSearchTerm(query.q) ?? '';
     const limit = query.limit ?? 8;
@@ -47,7 +49,10 @@ export class SearchService {
       );
     }
 
-    const createdAtFilter = this.buildCreatedAtFilter(query.dateFrom, query.dateTo);
+    const createdAtFilter = this.buildCreatedAtFilter(
+      query.dateFrom,
+      query.dateTo,
+    );
 
     const tasks: Promise<[SearchEntityName, SearchHitResponseDto[]]>[] = [];
 
@@ -66,10 +71,12 @@ export class SearchService {
 
     if (entities.includes('clients')) {
       tasks.push(
-        this.searchClients({ q, limit, status: query.status, createdAtFilter }).then((hits) => [
-          'clients',
-          hits,
-        ]),
+        this.searchClients({
+          q,
+          limit,
+          status: query.status,
+          createdAtFilter,
+        }).then((hits) => ['clients', hits]),
       );
     }
 
@@ -166,7 +173,10 @@ export class SearchService {
     }
 
     const results = await Promise.all(tasks);
-    const grouped = Object.fromEntries(results) as Record<SearchEntityName, SearchHitResponseDto[]>;
+    const grouped = Object.fromEntries(results) as Record<
+      SearchEntityName,
+      SearchHitResponseDto[]
+    >;
 
     const flat = results
       .flatMap(([, items]) => items)
@@ -301,7 +311,12 @@ export class SearchService {
   }): Promise<SearchHitResponseDto[]> {
     const q = prepareSearchTerm(input.q);
     const textWhere = q
-      ? await buildFrenchTableTextWhere(this.prisma, 'Client', ['name', 'email', 'contactName'], q)
+      ? await buildFrenchTableTextWhere(
+          this.prisma,
+          'Client',
+          ['name', 'email', 'contactName'],
+          q,
+        )
       : {};
 
     const rows = await this.prisma.client.findMany({
@@ -338,7 +353,12 @@ export class SearchService {
   }): Promise<SearchHitResponseDto[]> {
     const q = prepareSearchTerm(input.q);
     const textWhere = q
-      ? await buildFrenchTableTextWhere(this.prisma, 'Supplier', ['name', 'email', 'category'], q)
+      ? await buildFrenchTableTextWhere(
+          this.prisma,
+          'Supplier',
+          ['name', 'email', 'category'],
+          q,
+        )
       : {};
 
     const rows = await this.prisma.supplier.findMany({

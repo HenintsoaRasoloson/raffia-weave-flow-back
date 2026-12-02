@@ -15,5 +15,6 @@ export class UpdateProductionProgressDto {
   })
   @IsOptional()
   @IsIn(['PLANNED', 'PREPARATION', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'])
-  status?: 'PLANNED' | 'PREPARATION' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  status?:
+    'PLANNED' | 'PREPARATION' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 }

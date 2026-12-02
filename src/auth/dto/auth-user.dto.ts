@@ -7,7 +7,12 @@ export class AuthUserDto {
   @ApiProperty({ type: String, example: 'admin@raffia.test' })
   email!: string;
 
-  @ApiProperty({ type: String, required: false, nullable: true, example: 'Admin' })
+  @ApiProperty({
+    type: String,
+    required: false,
+    nullable: true,
+    example: 'Admin',
+  })
   name!: string | null;
 
   @ApiProperty({

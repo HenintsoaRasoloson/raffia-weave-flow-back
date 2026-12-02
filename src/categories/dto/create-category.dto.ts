@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class CreateCategoryDto {
   @ApiProperty({ example: 'Sac' })
@@ -8,7 +15,8 @@ export class CreateCategoryDto {
 
   @ApiPropertyOptional({
     example: 'S',
-    description: 'Code court utilise pour les references produit (ex: S/123123).',
+    description:
+      'Code court utilise pour les references produit (ex: S/123123).',
   })
   @IsOptional()
   @IsString()

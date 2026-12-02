@@ -181,10 +181,10 @@ export class InvoiceDocumentTemplatesService {
     if (value === undefined || value === null) {
       return null;
     }
-    if (!INVOICE_DOCUMENT_TYPES.includes(value as InvoiceDocumentTypeValue)) {
+    if (!INVOICE_DOCUMENT_TYPES.includes(value)) {
       return null;
     }
-    return value as InvoiceType;
+    return value;
   }
 
   private async clearDefaultInScope(
@@ -202,9 +202,7 @@ export class InvoiceDocumentTemplatesService {
     });
   }
 
-  private toResponse(
-    item: TemplateRecord,
-  ): InvoiceDocumentTemplateResponseDto {
+  private toResponse(item: TemplateRecord): InvoiceDocumentTemplateResponseDto {
     return {
       id: item.id,
       name: item.name,

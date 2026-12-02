@@ -151,14 +151,18 @@ describe('OpenAPI response schemas (contractualisation)', () => {
     expect(Object.keys(document.components?.schemas ?? {})).toEqual(
       expect.arrayContaining(['ReferenceLookupResponseDto']),
     );
-    const response = document.paths['/reference-lookup']?.get?.responses?.['200'];
+    const response =
+      document.paths['/reference-lookup']?.get?.responses?.['200'];
     expect(JSON.stringify(response)).toContain('ReferenceLookupResponseDto');
   });
 
   it('publie AuditLogResponseDto pour les endpoints audit-logs', () => {
     const document = buildDocument();
     expect(Object.keys(document.components?.schemas ?? {})).toEqual(
-      expect.arrayContaining(['AuditLogResponseDto', 'AuditLogUserResponseDto']),
+      expect.arrayContaining([
+        'AuditLogResponseDto',
+        'AuditLogUserResponseDto',
+      ]),
     );
 
     const entityPath =
@@ -187,7 +191,9 @@ describe('OpenAPI response schemas (contractualisation)', () => {
     );
     const list =
       document.paths['/invoices/document-templates']?.get?.responses?.['200'];
-    expect(JSON.stringify(list)).toContain('InvoiceDocumentTemplateResponseDto');
+    expect(JSON.stringify(list)).toContain(
+      'InvoiceDocumentTemplateResponseDto',
+    );
     const preview =
       document.paths['/invoices/document-templates/{id}/preview']?.post
         ?.responses?.['200'];
@@ -205,7 +211,8 @@ describe('OpenAPI response schemas (contractualisation)', () => {
         'DeleteProductImageResponseDto',
       ]),
     );
-    const list = document.paths['/products/{id}/images']?.get?.responses?.['200'];
+    const list =
+      document.paths['/products/{id}/images']?.get?.responses?.['200'];
     expect(JSON.stringify(list)).toContain('ProductImageResponseDto');
   });
 

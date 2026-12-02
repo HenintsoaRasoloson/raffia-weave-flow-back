@@ -1,11 +1,36 @@
+import { PurchaseOrderStatus } from '../../generated/prisma/client';
+import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
+import {
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class UpdatePurchaseOrderDto {
-  @ApiPropertyOptional({ enum: ['DRAFT', 'CONFIRMED', 'IN_TRANSIT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'] })
+  @ApiPropertyOptional()
   @IsOptional()
-  @IsIn(['DRAFT', 'CONFIRMED', 'IN_TRANSIT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'])
-  status?: 'DRAFT' | 'CONFIRMED' | 'IN_TRANSIT' | 'PARTIALLY_RECEIVED' | 'RECEIVED' | 'CANCELLED';
+  @IsString()
+  orderNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  supplierId?: string;
+
+  @ApiPropertyOptional({ enum: SUPPORTED_CURRENCIES })
+  @IsOptional()
+  @IsIn([...SUPPORTED_CURRENCIES])
+  currency?: string;
+
+  @ApiPropertyOptional({
+    enum: PurchaseOrderStatus,
+  })
+  @IsOptional()
+  @IsEnum(PurchaseOrderStatus)
+  status?: PurchaseOrderStatus;
 
   @ApiPropertyOptional()
   @IsOptional()

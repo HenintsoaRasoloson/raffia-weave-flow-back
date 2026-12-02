@@ -19,7 +19,8 @@ export class ProductResponseDto {
   @ApiProperty({
     example: 'COMPANY',
     enum: ['COMPANY', 'CLIENT'],
-    description: 'COMPANY = catalogue / vente. CLIENT = modèle propriété d\'un client.',
+    description:
+      "COMPANY = catalogue / vente. CLIENT = modèle propriété d'un client.",
   })
   ownership!: 'COMPANY' | 'CLIENT';
 

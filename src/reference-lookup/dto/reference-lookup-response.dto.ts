@@ -43,10 +43,18 @@ export class ReferenceLookupInvoiceDto extends ReferenceLookupEntitySummaryDto {
   @ApiProperty({ example: 'DRAFT' })
   status!: string;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   client?: object | null;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   salesOrder?: object | null;
 }
 
@@ -57,10 +65,18 @@ export class ReferenceLookupDeliveryDto extends ReferenceLookupEntitySummaryDto 
   @ApiProperty({ example: 'PENDING' })
   status!: string;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   client?: object | null;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   salesOrder?: object | null;
 }
 
@@ -71,13 +87,25 @@ export class ReferenceLookupProductionOrderDto extends ReferenceLookupEntitySumm
   @ApiProperty({ example: 'PLANNED' })
   status!: string;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   product?: object | null;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   variant?: object | null;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   salesOrder?: object | null;
 }
 
@@ -88,7 +116,11 @@ export class ReferenceLookupPurchaseOrderDto extends ReferenceLookupEntitySummar
   @ApiProperty({ example: 'DRAFT' })
   status!: string;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: true, nullable: true })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: true,
+    nullable: true,
+  })
   supplier?: object | null;
 }
 

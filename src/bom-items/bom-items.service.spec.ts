@@ -14,10 +14,9 @@ describe('BomItemsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new BomItemsService(
-      prisma,
-      { log: jest.fn() } as unknown as AuditService,
-    );
+    const service = new BomItemsService(prisma, {
+      log: jest.fn(),
+    } as unknown as AuditService);
     const dto = {
       productId: 'prod-1',
       componentId: 'cmp-1',

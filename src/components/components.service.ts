@@ -4,7 +4,10 @@ import { ComponentOrigin } from '../generated/prisma/client';
 import { AuditService } from '../common/audit.service';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -119,7 +122,9 @@ export class ComponentsService {
         ...(dto.supplierId !== undefined ? { supplierId: dto.supplierId } : {}),
         ...(dto.stockQty !== undefined ? { stockQty: dto.stockQty } : {}),
         ...(dto.minQty !== undefined ? { minQty: dto.minQty } : {}),
-        ...(dto.costPerUnit !== undefined ? { costPerUnit: dto.costPerUnit } : {}),
+        ...(dto.costPerUnit !== undefined
+          ? { costPerUnit: dto.costPerUnit }
+          : {}),
       },
     });
 

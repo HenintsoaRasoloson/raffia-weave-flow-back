@@ -24,6 +24,7 @@ import { decompressBufferIfNeeded } from '../ged/compression.util';
 import { DEFAULT_GED_BUCKET_RAW } from '../ged/ged.constants';
 import { GedPathsService } from '../ged/ged-paths.service';
 import { MinioService } from '../ged/minio.service';
+import type { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   COMPANY_LOGO_ALLOWED_MIME_TYPES,
@@ -120,12 +121,18 @@ export class CompanySettingsService {
     const updated = await this.prisma.companySetting.update({
       where: { id: current.id },
       data: {
-        ...(dto.companyName !== undefined ? { companyName: dto.companyName } : {}),
+        ...(dto.companyName !== undefined
+          ? { companyName: dto.companyName }
+          : {}),
         ...(dto.siret !== undefined ? { siret: dto.siret } : {}),
         ...(dto.vatNumber !== undefined ? { vatNumber: dto.vatNumber } : {}),
         ...(dto.iban !== undefined ? { iban: dto.iban } : {}),
-        ...(dto.mobileMoney !== undefined ? { mobileMoney: dto.mobileMoney } : {}),
-        ...(dto.addressLine !== undefined ? { addressLine: dto.addressLine } : {}),
+        ...(dto.mobileMoney !== undefined
+          ? { mobileMoney: dto.mobileMoney }
+          : {}),
+        ...(dto.addressLine !== undefined
+          ? { addressLine: dto.addressLine }
+          : {}),
         ...(dto.city !== undefined ? { city: dto.city } : {}),
         ...(dto.postalCode !== undefined ? { postalCode: dto.postalCode } : {}),
         ...(dto.country !== undefined ? { country: dto.country } : {}),
@@ -219,7 +226,7 @@ export class CompanySettingsService {
 
     // Logos: pas de gzip — URL signees MinIO utilisables directement en preview navigateur.
     const storedBuffer = file.buffer;
-    const algo = 'NONE' as const;
+    const algo = 'NONE' as 'NONE' | 'GZIP';
 
     const objectKey = this.gedPathsService.buildObjectKey({
       domain: 'admin',
@@ -490,7 +497,8 @@ export class CompanySettingsService {
 
     const logoSlots: CompanyLogoSlotDto[] = COMPANY_LOGO_KINDS.map((kind) => {
       const logo = byKind.get(kind) ?? null;
-      const fallsBackToPrimary = !logo && kind !== 'primary' && primary !== null;
+      const fallsBackToPrimary =
+        !logo && kind !== 'primary' && primary !== null;
       return {
         kind,
         logo,
@@ -789,9 +797,12 @@ export class CompanySettingsService {
   ) {
     this.assertLogoFile(file);
     const profile = await this.requireProfile(id);
-    const version = profile.logoObjectKey || profile.logoStoragePath
-      ? this.extractVersion(profile.logoObjectKey ?? profile.logoStoragePath) + 1
-      : 1;
+    const version =
+      profile.logoObjectKey || profile.logoStoragePath
+        ? this.extractVersion(
+            profile.logoObjectKey ?? profile.logoStoragePath,
+          ) + 1
+        : 1;
 
     const objectKey = this.gedPathsService.buildObjectKey({
       domain: 'admin',
@@ -878,7 +889,10 @@ export class CompanySettingsService {
         const binary = await this.readProfileLogoBinary(profile);
         return `data:${binary.mimeType};base64,${binary.buffer.toString('base64')}`;
       } catch (error) {
-        if (!(error instanceof NotFoundException) && !isMissingObjectError(error)) {
+        if (
+          !(error instanceof NotFoundException) &&
+          !isMissingObjectError(error)
+        ) {
           throw error;
         }
       }
@@ -952,12 +966,15 @@ export class CompanySettingsService {
       entityId,
       action: 'COMPANY_SETTINGS_UPDATED',
       userId,
-      changes,
+      changes: changes as Prisma.InputJsonObject,
       details,
     });
   }
 
-  private async persistLogoObject(objectKey: string, file: Express.Multer.File) {
+  private async persistLogoObject(
+    objectKey: string,
+    file: Express.Multer.File,
+  ) {
     const storedBuffer = file.buffer;
     const algo = 'NONE' as const;
     let bucket: string | null = null;
@@ -990,7 +1007,10 @@ export class CompanySettingsService {
   }
 
   private async readProfileLogoBinary(profile: CompanyProfile) {
-    if (!profile.logoMimeType || (!profile.logoObjectKey && !profile.logoStoragePath)) {
+    if (
+      !profile.logoMimeType ||
+      (!profile.logoObjectKey && !profile.logoStoragePath)
+    ) {
       throw new NotFoundException('Aucun logo pour cette société');
     }
     return this.readLogoBinary({

@@ -52,9 +52,7 @@ export function convertAmount(
   if (from === 'EUR' && to === 'MGA') {
     return roundMoney(amount * eurToMgaRate);
   }
-  throw new BadRequestException(
-    `Conversion non supportée: ${from} → ${to}`,
-  );
+  throw new BadRequestException(`Conversion non supportée: ${from} → ${to}`);
 }
 
 export function roundMoney(value: number, decimals = 2): number {

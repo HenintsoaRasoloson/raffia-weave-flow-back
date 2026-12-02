@@ -19,7 +19,10 @@ export class UpsertClientVariantPriceItemDto {
   @IsString()
   variantId!: string;
 
-  @ApiProperty({ example: 75.5, description: 'Prix HT negocie pour cette variante' })
+  @ApiProperty({
+    example: 75.5,
+    description: 'Prix HT negocie pour cette variante',
+  })
   @IsNumber()
   @Min(0)
   agreedPriceHt!: number;

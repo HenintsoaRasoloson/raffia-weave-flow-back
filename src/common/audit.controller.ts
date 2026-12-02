@@ -49,7 +49,7 @@ export class AuditController {
   @UseGuards(AdminGuard)
   @ApiOperation({
     summary: "Actions d'un utilisateur",
-    description: 'Retourne toutes les actions qu\'a effectuées un utilisateur',
+    description: "Retourne toutes les actions qu'a effectuées un utilisateur",
   })
   @ApiOkResponse({
     description: "Audit logs de l'utilisateur",

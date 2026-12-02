@@ -23,11 +23,11 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtAccessPayload } from '../auth/auth.types';
+import type { JwtAccessPayload } from '../auth/auth.types';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {
@@ -83,7 +83,8 @@ export class ProductsController {
   @Post(':id/technical-sheet')
   @RolesAllowed(...CATALOG_ROLES)
   @ApiOperation({
-    summary: 'Créer ou mettre à jour la fiche technique (recette détaillée) du produit',
+    summary:
+      'Créer ou mettre à jour la fiche technique (recette détaillée) du produit',
   })
   @ApiOkResponse({ description: 'Fiche technique enregistrée' })
   upsertTechnicalSheet(
@@ -95,7 +96,7 @@ export class ProductsController {
   }
 
   @Get(':id/images')
-  @ApiOperation({ summary: 'Lister les images d\'un produit' })
+  @ApiOperation({ summary: "Lister les images d'un produit" })
   @ApiOkResponse({
     description: 'Images du produit',
     type: ProductImageResponseDto,
@@ -117,7 +118,9 @@ export class ProductsController {
       },
     }),
   )
-  @ApiOperation({ summary: 'Uploader plusieurs images produit (compression active)' })
+  @ApiOperation({
+    summary: 'Uploader plusieurs images produit (compression active)',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -147,7 +150,9 @@ export class ProductsController {
   }
 
   @Get(':id/images/:imageId')
-  @ApiOperation({ summary: 'Lire une image produit (décompression à la volée)' })
+  @ApiOperation({
+    summary: 'Lire une image produit (décompression à la volée)',
+  })
   async getImage(
     @Param('id') id: string,
     @Param('imageId') imageId: string,
@@ -155,7 +160,10 @@ export class ProductsController {
   ): Promise<StreamableFile> {
     const image = await this.productsService.getImageBinary(id, imageId);
     res.setHeader('Content-Type', image.mimeType);
-    res.setHeader('Content-Disposition', `inline; filename="${image.originalName}"`);
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${image.originalName}"`,
+    );
     return new StreamableFile(image.buffer);
   }
 
@@ -213,17 +221,17 @@ export class ProductsController {
   @RolesAllowed(...CATALOG_ROLES)
   @ApiOperation({ summary: 'Créer un produit' })
   @ApiCreatedResponse({ description: 'Produit créé', type: ProductResponseDto })
-  create(
-    @Body() dto: CreateProductDto,
-    @CurrentUser() user: JwtAccessPayload,
-  ) {
+  create(@Body() dto: CreateProductDto, @CurrentUser() user: JwtAccessPayload) {
     return this.productsService.create(dto, user.sub);
   }
 
   @Patch(':id')
   @RolesAllowed(...CATALOG_ROLES)
   @ApiOperation({ summary: 'Mettre à jour un produit' })
-  @ApiOkResponse({ description: 'Produit mis à jour', type: ProductResponseDto })
+  @ApiOkResponse({
+    description: 'Produit mis à jour',
+    type: ProductResponseDto,
+  })
   update(
     @Param('id') id: string,
     @Body() dto: UpdateProductDto,

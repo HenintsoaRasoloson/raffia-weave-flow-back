@@ -23,16 +23,13 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtAccessPayload } from '../auth/auth.types';
+import type { JwtAccessPayload } from '../auth/auth.types';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import {
-  RolesAllowed,
-  SALES_ROLES,
-} from '../auth/decorators/roles.decorator';
+import { RolesAllowed, SALES_ROLES } from '../auth/decorators/roles.decorator';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { ApiPaginatedResponse } from '../common/swagger/api-paginated-response.decorator';
 import { ClientsService } from './clients.service';
@@ -69,7 +66,7 @@ export class ClientsController {
   }
 
   @Get(':id/fiscal-cards')
-  @ApiOperation({ summary: 'Lister les cartes fiscales d\'un client (B2B)' })
+  @ApiOperation({ summary: "Lister les cartes fiscales d'un client (B2B)" })
   @ApiOkResponse({ description: 'Cartes fiscales du client' })
   listFiscalCards(@Param('id') id: string) {
     return this.clientsService.listFiscalCards(id);
@@ -96,7 +93,11 @@ export class ClientsController {
     @Param('id') id: string,
     @Query() query: ResolveClientPriceQueryDto,
   ) {
-    return this.clientsService.resolvePrice(id, query.variantId, query.productId);
+    return this.clientsService.resolvePrice(
+      id,
+      query.variantId,
+      query.productId,
+    );
   }
 
   @Put(':id/prices')
@@ -138,7 +139,9 @@ export class ClientsController {
       },
     }),
   )
-  @ApiOperation({ summary: 'Uploader une carte fiscale (image) pour un client B2B' })
+  @ApiOperation({
+    summary: 'Uploader une carte fiscale (image) pour un client B2B',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -170,7 +173,10 @@ export class ClientsController {
   ): Promise<StreamableFile> {
     const card = await this.clientsService.getFiscalCardBinary(id, cardId);
     res.setHeader('Content-Type', card.mimeType);
-    res.setHeader('Content-Disposition', `inline; filename="${card.originalName}"`);
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${card.originalName}"`,
+    );
     return new StreamableFile(card.buffer);
   }
 
@@ -218,10 +224,7 @@ export class ClientsController {
   @RolesAllowed(...SALES_ROLES)
   @ApiOperation({ summary: 'Supprimer une carte fiscale' })
   @ApiOkResponse({ description: 'Carte fiscale supprimée' })
-  deleteFiscalCard(
-    @Param('id') id: string,
-    @Param('cardId') cardId: string,
-  ) {
+  deleteFiscalCard(@Param('id') id: string, @Param('cardId') cardId: string) {
     return this.clientsService.deleteFiscalCard(id, cardId);
   }
 

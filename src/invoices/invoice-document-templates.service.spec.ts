@@ -150,7 +150,9 @@ describe('InvoiceDocumentTemplatesService', () => {
       updatedAt: new Date('2026-07-15T10:00:00.000Z'),
     };
     const updateMany = jest.fn().mockResolvedValue({ count: 1 });
-    const update = jest.fn().mockResolvedValue({ ...existing, isDefault: true });
+    const update = jest
+      .fn()
+      .mockResolvedValue({ ...existing, isDefault: true });
 
     const prisma = {
       invoiceDocumentTemplate: {

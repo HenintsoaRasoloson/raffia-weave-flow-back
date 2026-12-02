@@ -74,7 +74,9 @@ export class CategoriesService {
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name } : {}),
-        ...(dto.code !== undefined ? { code: dto.code?.trim().toUpperCase() || null } : {}),
+        ...(dto.code !== undefined
+          ? { code: dto.code?.trim().toUpperCase() || null }
+          : {}),
         ...(dto.refSequenceLength !== undefined
           ? { refSequenceLength: dto.refSequenceLength }
           : {}),

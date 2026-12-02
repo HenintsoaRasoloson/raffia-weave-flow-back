@@ -16,7 +16,8 @@ export class CreateClientDto {
   @ApiProperty({
     example: 'B2B',
     enum: ['B2B', 'B2C'],
-    description: 'Canal commercial. Orthogonal a legalForm (B2C entreprise possible).',
+    description:
+      'Canal commercial. Orthogonal a legalForm (B2C entreprise possible).',
   })
   @IsIn(['B2B', 'B2C'])
   type!: 'B2B' | 'B2C';
@@ -32,7 +33,10 @@ export class CreateClientDto {
   @IsIn(['INDIVIDUAL', 'COMPANY'])
   legalForm?: 'INDIVIDUAL' | 'COMPANY';
 
-  @ApiPropertyOptional({ example: 'ACTIVE', enum: ['ACTIVE', 'PROSPECT', 'LOYAL', 'INACTIVE'] })
+  @ApiPropertyOptional({
+    example: 'ACTIVE',
+    enum: ['ACTIVE', 'PROSPECT', 'LOYAL', 'INACTIVE'],
+  })
   @IsOptional()
   @IsIn(['ACTIVE', 'PROSPECT', 'LOYAL', 'INACTIVE'])
   status?: 'ACTIVE' | 'PROSPECT' | 'LOYAL' | 'INACTIVE';

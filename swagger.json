@@ -360,6 +360,7 @@
               "type": "string",
               "enum": [
                 "SALES_ORDER_CREATED",
+                "SALES_ORDER_UPDATED",
                 "SALES_ORDER_STATUS_CHANGED",
                 "SALES_ORDER_BAT_SENT",
                 "SALES_ORDER_BAT_APPROVED",
@@ -369,8 +370,19 @@
                 "PRODUCTION_ORDER_CREATED",
                 "PRODUCTION_ORDER_PROGRESS_UPDATED",
                 "PRODUCTION_ORDER_QUALITY_APPROVED",
+                "PRODUCTION_MATERIALS_CONSUMED",
+                "PRODUCT_CREATED",
+                "PRODUCT_UPDATED",
+                "PRODUCT_TECHNICAL_SHEET_UPDATED",
                 "PURCHASE_ORDER_CREATED",
                 "PURCHASE_ORDER_STATUS_CHANGED",
+                "PURCHASE_ORDER_RECEIVED",
+                "PURCHASE_ORDER_PAYMENT_RECORDED",
+                "STOCK_ADJUSTED",
+                "LEDGER_ENTRY_CREATED",
+                "USER_CREATED",
+                "USER_UPDATED",
+                "COMPANY_SETTINGS_UPDATED",
                 "DELIVERY_CREATED",
                 "DELIVERY_MARKED_DELIVERED"
               ]
@@ -3478,7 +3490,11 @@
           },
           "currency": {
             "type": "string",
-            "example": "EUR"
+            "example": "MGA",
+            "enum": [
+              "MGA",
+              "EUR"
+            ]
           },
           "notes": {
             "type": "string",
@@ -3547,7 +3563,11 @@
           },
           "currency": {
             "type": "string",
-            "example": "EUR"
+            "example": "MGA",
+            "enum": [
+              "MGA",
+              "EUR"
+            ]
           },
           "notes": {
             "type": "string",

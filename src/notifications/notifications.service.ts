@@ -3,19 +3,19 @@ import { JwtService } from '@nestjs/jwt';
 import type { NotificationsGateway } from './notifications.gateway';
 import type { NotificationType } from './notification.types';
 
-export interface NotificationPayload {
+export type NotificationPayload = {
   type: NotificationType | string;
   title: string;
   message: string;
   data?: Record<string, unknown>;
   actionUrl?: string;
   priority?: 'low' | 'normal' | 'high';
-}
+};
 
 /**
  * Service centralisé pour envoyer des notifications
  * Utilisé par les autres services pour déclencher des notifications WS
- * 
+ *
  * Exemple d'utilisation dans SalesOrdersService:
  * ```
  * await this.notificationsService.notifyRoles(
@@ -29,7 +29,10 @@ export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
   private gateway: NotificationsGateway;
   /** socketId → userId (sessions WS authentifiées) */
-  private readonly connectedClients = new Map<string, { userId: string; role: string }>();
+  private readonly connectedClients = new Map<
+    string,
+    { userId: string; role: string }
+  >();
 
   constructor(private readonly jwtService: JwtService) {}
 

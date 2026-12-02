@@ -8,7 +8,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { UpdateSupplierDto } from './dto/update-supplier.dto';
 
-const SUPPLIER_SORT_FIELDS = ['createdAt', 'name', 'category', 'country'] as const;
+const SUPPLIER_SORT_FIELDS = [
+  'createdAt',
+  'name',
+  'category',
+  'country',
+] as const;
 
 @Injectable()
 export class SuppliersService {
@@ -70,7 +75,9 @@ export class SuppliersService {
         ...(dto.category !== undefined ? { category: dto.category } : {}),
         ...(dto.email !== undefined ? { email: dto.email } : {}),
         ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
-        ...(dto.leadTimeDays !== undefined ? { leadTimeDays: dto.leadTimeDays } : {}),
+        ...(dto.leadTimeDays !== undefined
+          ? { leadTimeDays: dto.leadTimeDays }
+          : {}),
         ...(dto.qualityRating !== undefined
           ? { qualityRating: dto.qualityRating }
           : {}),

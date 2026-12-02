@@ -1,3 +1,4 @@
+import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -95,7 +96,19 @@ export class CreateSalesOrderDto {
   @IsIn(['B2B', 'B2C'])
   orderType?: 'B2B' | 'B2C';
 
-  @ApiPropertyOptional({ example: 'TO_PROCESS', enum: ['QUOTE', 'TO_PROCESS', 'IN_PRODUCTION', 'PREPARING', 'SHIPPED', 'DELIVERED', 'INVOICED', 'CANCELLED'] })
+  @ApiPropertyOptional({
+    example: 'TO_PROCESS',
+    enum: [
+      'QUOTE',
+      'TO_PROCESS',
+      'IN_PRODUCTION',
+      'PREPARING',
+      'SHIPPED',
+      'DELIVERED',
+      'INVOICED',
+      'CANCELLED',
+    ],
+  })
   @IsOptional()
   @IsIn([
     'QUOTE',
@@ -127,10 +140,10 @@ export class CreateSalesOrderDto {
   @Min(0)
   taxRate?: number;
 
-  @ApiPropertyOptional({ example: 'MGA', enum: ['MGA', 'EUR'] })
+  @ApiPropertyOptional({ example: 'MGA', enum: SUPPORTED_CURRENCIES })
   @IsOptional()
   @IsString()
-  @IsIn(['MGA', 'EUR'])
+  @IsIn([...SUPPORTED_CURRENCIES])
   currency?: string;
 
   @ApiPropertyOptional({ type: [CreateSalesOrderItemDto] })
@@ -149,7 +162,7 @@ export class CreateSalesOrderDto {
     example: true,
     default: false,
     description:
-      'Si true, le passage en IN_PRODUCTION est bloqué tant que le BAT n\'est pas approuvé.',
+      "Si true, le passage en IN_PRODUCTION est bloqué tant que le BAT n'est pas approuvé.",
   })
   @IsOptional()
   @IsBoolean()

@@ -19,10 +19,7 @@ export function compressBufferIfNeeded(
   return { buffer: gzipSync(source), algo: 'GZIP' };
 }
 
-export function decompressBufferIfNeeded(
-  source: Buffer,
-  algo: string,
-): Buffer {
+export function decompressBufferIfNeeded(source: Buffer, algo: string): Buffer {
   if (algo === 'GZIP') {
     return gunzipSync(source);
   }

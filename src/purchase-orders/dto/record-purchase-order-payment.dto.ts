@@ -1,7 +1,20 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
-const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'CHECK', 'MOBILE_MONEY', 'CARD'] as const;
+const PAYMENT_METHODS = [
+  'CASH',
+  'BANK_TRANSFER',
+  'CHECK',
+  'MOBILE_MONEY',
+  'CARD',
+] as const;
 
 export class RecordPurchaseOrderPaymentDto {
   @ApiProperty({ example: 2500 })

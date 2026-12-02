@@ -99,10 +99,7 @@ export async function resolveFrenchTextSearchIds(
   const pattern = `%${term}%`;
   const tableSql = Prisma.raw(`"${table}"`);
   const conditions = columns.map((column) =>
-    foldFrenchSql(
-      Prisma.raw(`"${table}"."${column}"`),
-      pattern,
-    ),
+    foldFrenchSql(Prisma.raw(`"${table}"."${column}"`), pattern),
   );
 
   const rows = await prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
@@ -169,6 +166,11 @@ export async function buildFrenchTableTextWhere(
     return {};
   }
 
-  const ids = await resolveFrenchTextSearchIds(prisma, table, columns, prepared);
+  const ids = await resolveFrenchTextSearchIds(
+    prisma,
+    table,
+    columns,
+    prepared,
+  );
   return { id: { in: ids } };
 }

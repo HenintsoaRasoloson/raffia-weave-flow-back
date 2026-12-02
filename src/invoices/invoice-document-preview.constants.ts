@@ -23,7 +23,7 @@ export const INVOICE_DOCUMENT_PREVIEW_LABELS = {
 
 export const INVOICE_TYPE_TITLES = {
   PROFORMA: 'Facture proforma',
-  DEPOSIT: 'Facture d\'acompte',
+  DEPOSIT: "Facture d'acompte",
   INTERMEDIATE: 'Facture intermédiaire',
   FINAL: 'Facture',
   CREDIT_NOTE: 'Avoir',

@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
 import type { Prisma } from '../generated/prisma/client';
@@ -12,7 +16,10 @@ import { AuditService } from '../common/audit.service';
 import { buildFieldChanges } from '../common/audit.util';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import {
@@ -243,7 +250,9 @@ export class ProductsService {
           version: { before: existing?.version ?? 0, after: nextVersion },
           title: { before: existing?.title ?? null, after: dto.title },
         },
-        details: existing ? 'Fiche technique mise à jour' : 'Fiche technique créée',
+        details: existing
+          ? 'Fiche technique mise à jour'
+          : 'Fiche technique créée',
       });
     }
 
@@ -508,17 +517,18 @@ export class ProductsService {
         throw new NotFoundException('Produit introuvable');
       }
 
-      const nextOwnership = (dto.ownership ??
-        existing.ownership) as ProductOwnership;
+      const nextOwnership = dto.ownership ?? existing.ownership;
       const nextOwnerClientId =
         dto.ownerClientId !== undefined
           ? dto.ownerClientId
-          : existing.ownerClientId ?? undefined;
+          : (existing.ownerClientId ?? undefined);
 
       await this.assertOwnershipConsistency(
         tx,
         nextOwnership,
-        nextOwnership === ProductOwnership.CLIENT ? nextOwnerClientId : undefined,
+        nextOwnership === ProductOwnership.CLIENT
+          ? nextOwnerClientId
+          : undefined,
       );
 
       if (
@@ -561,10 +571,16 @@ export class ProductsService {
         data: {
           ...(dto.ref ? { ref: dto.ref.trim().toUpperCase() } : {}),
           ...(dto.name !== undefined ? { name: dto.name } : {}),
-          ...(dto.description !== undefined ? { description: dto.description } : {}),
-          ...(dto.categoryId !== undefined ? { categoryId: dto.categoryId } : {}),
+          ...(dto.description !== undefined
+            ? { description: dto.description }
+            : {}),
+          ...(dto.categoryId !== undefined
+            ? { categoryId: dto.categoryId }
+            : {}),
           ...(dto.basePrice !== undefined ? { basePrice: dto.basePrice } : {}),
-          ...(dto.stockOnHand !== undefined ? { stockOnHand: dto.stockOnHand } : {}),
+          ...(dto.stockOnHand !== undefined
+            ? { stockOnHand: dto.stockOnHand }
+            : {}),
           ...(dto.status !== undefined ? { status: dto.status } : {}),
           ...(dto.ownership !== undefined ? { ownership: dto.ownership } : {}),
           ...(dto.ownership !== undefined || dto.ownerClientId !== undefined
@@ -854,5 +870,4 @@ export class ProductsService {
     }
     return Math.min(12, Math.max(1, Math.trunc(length)));
   }
-
 }

@@ -34,10 +34,33 @@ export class CreateDeliveryDto {
   @IsDateString()
   eta?: string;
 
-  @ApiPropertyOptional({ example: 'PLANNED', enum: ['PLANNED', 'PREPARING', 'IN_TRANSIT', 'DELIVERED', 'FAILED', 'RETURNED'] })
+  @ApiPropertyOptional({
+    example: 'PLANNED',
+    enum: [
+      'PLANNED',
+      'PREPARING',
+      'IN_TRANSIT',
+      'DELIVERED',
+      'FAILED',
+      'RETURNED',
+    ],
+  })
   @IsOptional()
-  @IsIn(['PLANNED', 'PREPARING', 'IN_TRANSIT', 'DELIVERED', 'FAILED', 'RETURNED'])
-  status?: 'PLANNED' | 'PREPARING' | 'IN_TRANSIT' | 'DELIVERED' | 'FAILED' | 'RETURNED';
+  @IsIn([
+    'PLANNED',
+    'PREPARING',
+    'IN_TRANSIT',
+    'DELIVERED',
+    'FAILED',
+    'RETURNED',
+  ])
+  status?:
+    | 'PLANNED'
+    | 'PREPARING'
+    | 'IN_TRANSIT'
+    | 'DELIVERED'
+    | 'FAILED'
+    | 'RETURNED';
 
   @ApiPropertyOptional({ example: 'Livraison client B2B' })
   @IsOptional()

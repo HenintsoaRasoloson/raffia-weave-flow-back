@@ -3,7 +3,6 @@ import {
   INVOICE_TYPE_TITLES,
 } from './invoice-document-preview.constants';
 import type { InvoiceDocumentContentDto } from './dto/invoice-document-content.dto';
-import type { InvoiceDocumentPlaceholder } from './invoice-document-templates.constants';
 import { INVOICE_DOCUMENT_PLACEHOLDERS } from './invoice-document-templates.constants';
 import type { InvoiceDocumentTypeValue } from './invoice-document-templates.constants';
 
@@ -58,7 +57,7 @@ function applyPlaceholders(
 ): string {
   let result = text;
   for (const key of INVOICE_DOCUMENT_PLACEHOLDERS) {
-    const token = `{{${key}}}` as `{{${InvoiceDocumentPlaceholder}}}`;
+    const token = `{{${key}}}`;
     result = result.replaceAll(token, data[key]);
   }
   return result;
@@ -77,7 +76,7 @@ export function resolveInvoiceDocumentTitle(
     return override;
   }
   if (invoiceType) {
-    return INVOICE_TYPE_TITLES[invoiceType as keyof typeof INVOICE_TYPE_TITLES];
+    return INVOICE_TYPE_TITLES[invoiceType];
   }
   return INVOICE_TYPE_TITLES.FINAL;
 }

@@ -36,9 +36,9 @@ describe('CompanySettingsService', () => {
     putObject: jest.fn(),
     getObjectAsBuffer: jest.fn(),
     removeObject: jest.fn(),
-    getSignedDownloadUrl: jest.fn().mockResolvedValue(
-      'http://localhost:9000/signed-preview',
-    ),
+    getSignedDownloadUrl: jest
+      .fn()
+      .mockResolvedValue('http://localhost:9000/signed-preview'),
   } as unknown as MinioService;
 
   const gedPaths = {
@@ -101,7 +101,17 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(prisma, minio, gedPaths, { log: jest.fn() } as never, { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never);
+    const service = new CompanySettingsService(
+      prisma,
+      minio,
+      gedPaths,
+      { log: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
+    );
     const result = await service.getSettings();
 
     expect(result.logoSlots).toHaveLength(4);
@@ -154,7 +164,17 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(prisma, minio, gedPaths, { log: jest.fn() } as never, { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never);
+    const service = new CompanySettingsService(
+      prisma,
+      minio,
+      gedPaths,
+      { log: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
+    );
     const result = await service.convertCurrency({
       amount: 10000,
       from: 'MGA',
@@ -211,7 +231,17 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(prisma, minio, gedPaths, { log: jest.fn() } as never, { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never);
+    const service = new CompanySettingsService(
+      prisma,
+      minio,
+      gedPaths,
+      { log: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
+    );
     const result = await service.getSettings();
     const invoiceSlot = result.logoSlots.find((s) => s.kind === 'invoice');
 
@@ -280,7 +310,17 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(prisma, minioEnabled, gedPaths, { log: jest.fn() } as never, { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never);
+    const service = new CompanySettingsService(
+      prisma,
+      minioEnabled,
+      gedPaths,
+      { log: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
+    );
     const result = await service.getSettings();
     const primarySlot = result.logoSlots.find((s) => s.kind === 'primary');
 
@@ -305,8 +345,20 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(prisma, minio, gedPaths, { log: jest.fn() } as never, { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never);
-    await expect(service.deleteLogo('email')).rejects.toThrow(NotFoundException);
+    const service = new CompanySettingsService(
+      prisma,
+      minio,
+      gedPaths,
+      { log: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
+    );
+    await expect(service.deleteLogo('email')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('buildObjectKey uses admin/company-setting/logo_* on upsert', async () => {
@@ -327,7 +379,17 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(prisma, minio, gedPaths, { log: jest.fn() } as never, { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never);
+    const service = new CompanySettingsService(
+      prisma,
+      minio,
+      gedPaths,
+      { log: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
+    );
     const file = {
       originalname: 'logo.png',
       mimetype: 'image/png',
@@ -349,9 +411,12 @@ describe('CompanySettingsService', () => {
   });
 
   it('resolveLogoDataUri returns null when MinIO object is missing', async () => {
-    const missing = Object.assign(new Error('The specified key does not exist.'), {
-      name: 'NoSuchKey',
-    });
+    const missing = Object.assign(
+      new Error('The specified key does not exist.'),
+      {
+        name: 'NoSuchKey',
+      },
+    );
     const minioEnabled = {
       isEnabled: () => true,
       putObject: jest.fn(),
@@ -391,7 +456,11 @@ describe('CompanySettingsService', () => {
       minioEnabled,
       gedPaths,
       { log: jest.fn() } as never,
-      { get: jest.fn().mockResolvedValue(undefined), set: jest.fn(), del: jest.fn() } as never,
+      {
+        get: jest.fn().mockResolvedValue(undefined),
+        set: jest.fn(),
+        del: jest.fn(),
+      } as never,
     );
 
     await expect(service.resolveLogoDataUri('invoice')).resolves.toBeNull();

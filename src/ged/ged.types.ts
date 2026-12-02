@@ -1,10 +1,5 @@
 export type GedDomain =
-  | 'sales'
-  | 'purchases'
-  | 'production'
-  | 'deliveries'
-  | 'finance'
-  | 'admin';
+  'sales' | 'purchases' | 'production' | 'deliveries' | 'finance' | 'admin';
 
 export interface BuildGedObjectKeyInput {
   domain: GedDomain;

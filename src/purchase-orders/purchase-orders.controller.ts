@@ -1,5 +1,21 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {
@@ -25,7 +41,10 @@ export class PurchaseOrdersController {
 
   @Get()
   @ApiOperation({ summary: 'Lister les bons de commande' })
-  @ApiPaginatedResponse(PurchaseOrderResponseDto, 'Liste paginee des bons de commande')
+  @ApiPaginatedResponse(
+    PurchaseOrderResponseDto,
+    'Liste paginee des bons de commande',
+  )
   findAll(@Query() query: ListQueryDto) {
     return this.purchaseOrdersService.findAll(query);
   }
@@ -57,10 +76,7 @@ export class PurchaseOrdersController {
   @RolesAllowed(...STOCK_FINANCE_ROLES)
   @ApiOperation({ summary: 'Marquer un bon de commande comme reçu' })
   @ApiOkResponse({ type: PurchaseOrderResponseDto })
-  markReceived(
-    @Param('id') id: string,
-    @CurrentUser() user: JwtAccessPayload,
-  ) {
+  markReceived(@Param('id') id: string, @CurrentUser() user: JwtAccessPayload) {
     return this.purchaseOrdersService.markReceived(id, user.sub);
   }
 

@@ -27,7 +27,9 @@ function createAuditMock() {
 describe('PurchaseOrdersService', () => {
   it('computes totalHt when creating a purchase order', async () => {
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (callback) => callback(prisma)),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback) => callback(prisma)),
       purchaseOrder: {
         create: jest.fn().mockResolvedValue({ id: 'po-1' }),
       },
@@ -51,7 +53,8 @@ describe('PurchaseOrdersService', () => {
     await service.create(dto);
 
     expect(prisma.purchaseOrder.create).toHaveBeenCalled();
-    const createArg = (prisma.purchaseOrder.create as jest.Mock).mock.calls[0][0];
+    const createArg = (prisma.purchaseOrder.create as jest.Mock).mock
+      .calls[0][0];
     expect(createArg.data.totalHt).toBe(35);
     expect(createArg.data.orderNumber).toBe('ACH/000001');
     expect(createArg.data.referenceLevel).toBe(1);
@@ -59,7 +62,9 @@ describe('PurchaseOrdersService', () => {
 
   it('throws when marking received on missing purchase order', async () => {
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (callback) => callback(prisma)),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback) => callback(prisma)),
       purchaseOrder: {
         findUnique: jest.fn().mockResolvedValue(null),
       },
@@ -77,7 +82,9 @@ describe('PurchaseOrdersService', () => {
 
   it('throws when marking received on cancelled purchase order', async () => {
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (callback) => callback(prisma)),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback) => callback(prisma)),
       purchaseOrder: {
         findUnique: jest.fn().mockResolvedValue({ status: 'CANCELLED' }),
       },
@@ -95,10 +102,14 @@ describe('PurchaseOrdersService', () => {
 
   it('receives a purchase order and increments component stock atomically', async () => {
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (callback) => callback(prisma)),
-      $queryRaw: jest.fn().mockResolvedValue([
-        { id: 'comp-1', ref: 'C1', name: 'Cotton', stockQty: 10 },
-      ]),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback) => callback(prisma)),
+      $queryRaw: jest
+        .fn()
+        .mockResolvedValue([
+          { id: 'comp-1', ref: 'C1', name: 'Cotton', stockQty: 10 },
+        ]),
       purchaseOrder: {
         findUnique: jest.fn().mockResolvedValue({
           id: 'po-1',
@@ -145,10 +156,14 @@ describe('PurchaseOrdersService', () => {
 
   it('rolls back when component stock update fails during receive', async () => {
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (callback) => callback(prisma)),
-      $queryRaw: jest.fn().mockResolvedValue([
-        { id: 'missing-comp', ref: 'X', name: 'Missing', stockQty: 0 },
-      ]),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback) => callback(prisma)),
+      $queryRaw: jest
+        .fn()
+        .mockResolvedValue([
+          { id: 'missing-comp', ref: 'X', name: 'Missing', stockQty: 0 },
+        ]),
       purchaseOrder: {
         findUnique: jest.fn().mockResolvedValue({
           id: 'po-1',
@@ -167,6 +182,8 @@ describe('PurchaseOrdersService', () => {
       createAuditMock(),
     );
 
-    await expect(service.markReceived('po-1')).rejects.toThrow('Component missing');
+    await expect(service.markReceived('po-1')).rejects.toThrow(
+      'Component missing',
+    );
   });
 });

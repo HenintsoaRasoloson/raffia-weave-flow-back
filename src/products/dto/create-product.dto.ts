@@ -83,7 +83,10 @@ export class CreateProductDto {
   @Min(0)
   stockOnHand?: number;
 
-  @ApiPropertyOptional({ example: 'ACTIVE', enum: ['ACTIVE', 'LOW_STOCK', 'OUT_OF_STOCK', 'ARCHIVED'] })
+  @ApiPropertyOptional({
+    example: 'ACTIVE',
+    enum: ['ACTIVE', 'LOW_STOCK', 'OUT_OF_STOCK', 'ARCHIVED'],
+  })
   @IsOptional()
   @IsIn(['ACTIVE', 'LOW_STOCK', 'OUT_OF_STOCK', 'ARCHIVED'])
   status?: 'ACTIVE' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'ARCHIVED';
@@ -98,7 +101,7 @@ export class CreateProductDto {
     enum: ['COMPANY', 'CLIENT'],
     default: 'COMPANY',
     description:
-      'COMPANY = produit entreprise (catalogue). CLIENT = modèle privé d\'un client (hors catalogue).',
+      "COMPANY = produit entreprise (catalogue). CLIENT = modèle privé d'un client (hors catalogue).",
   })
   @IsOptional()
   @IsIn(['COMPANY', 'CLIENT'])
@@ -106,7 +109,8 @@ export class CreateProductDto {
 
   @ApiPropertyOptional({
     example: 'clx-client-id',
-    description: 'Obligatoire si ownership = CLIENT. Doit être null/omis si COMPANY.',
+    description:
+      'Obligatoire si ownership = CLIENT. Doit être null/omis si COMPANY.',
   })
   @IsOptional()
   @IsString()

@@ -2,7 +2,10 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { AuditService } from '../common/audit.service';
 import { ListQueryDto } from '../common/dto/list-query.dto';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -111,7 +114,9 @@ export class BomItemsService {
       data: {
         ...(dto.productId !== undefined ? { productId: dto.productId } : {}),
         ...(dto.variantId !== undefined ? { variantId: dto.variantId } : {}),
-        ...(dto.componentId !== undefined ? { componentId: dto.componentId } : {}),
+        ...(dto.componentId !== undefined
+          ? { componentId: dto.componentId }
+          : {}),
         ...(dto.colorId !== undefined ? { colorId: dto.colorId } : {}),
         ...(dto.quantity !== undefined ? { quantity: dto.quantity } : {}),
         ...(dto.unitCost !== undefined ? { unitCost: dto.unitCost } : {}),

@@ -1,12 +1,17 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client';
 import {
-  InvoiceStatus,
-  InvoiceType,
-} from '../generated/prisma/client';
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client';
+import { InvoiceStatus, InvoiceType } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -26,7 +31,13 @@ import { InvoicePaymentsService } from './invoice-payments.service';
 
 const INVOICE_TYPES = Object.values(InvoiceType);
 type InvoiceTypeValue = (typeof INVOICE_TYPES)[number];
-const INVOICE_SORT_FIELDS = ['issueDate', 'createdAt', 'dueDate', 'totalTtc', 'invoiceNumber'] as const;
+const INVOICE_SORT_FIELDS = [
+  'issueDate',
+  'createdAt',
+  'dueDate',
+  'totalTtc',
+  'invoiceNumber',
+] as const;
 
 @Injectable()
 export class InvoicesService {
@@ -48,7 +59,9 @@ export class InvoicesService {
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['invoiceNumber'],
-      relations: [{ table: 'Client', columns: ['name'], foreignKey: 'clientId' }],
+      relations: [
+        { table: 'Client', columns: ['name'], foreignKey: 'clientId' },
+      ],
     });
     const where: Prisma.InvoiceWhereInput = {
       ...enumWhere('status', query.status, InvoiceStatus),
@@ -63,7 +76,16 @@ export class InvoicesService {
       const [items, total] = await Promise.all([
         tx.invoice.findMany({
           where,
-          include: { client: true, salesOrder: true, items: { include: { product: { select: { ref: true } }, variant: { select: { sku: true } } } } },
+          include: {
+            client: true,
+            salesOrder: true,
+            items: {
+              include: {
+                product: { select: { ref: true } },
+                variant: { select: { sku: true } },
+              },
+            },
+          },
           orderBy: resolveOrderBy(query, INVOICE_SORT_FIELDS, 'issueDate'),
           skip: (page - 1) * pageSize,
           take: pageSize,
@@ -81,7 +103,12 @@ export class InvoicesService {
       include: {
         client: true,
         salesOrder: true,
-        items: { include: { product: { select: { ref: true } }, variant: { select: { sku: true } } } },
+        items: {
+          include: {
+            product: { select: { ref: true } },
+            variant: { select: { sku: true } },
+          },
+        },
         payments: true,
         documents: { orderBy: { createdAt: 'desc' } },
       },
@@ -149,8 +176,7 @@ export class InvoicesService {
       type: normalizedType,
       name: `Template ${normalizedType}`,
       subject: `Facture {{invoiceNumber}} - ${normalizedType}`,
-      body:
-        'Bonjour {{clientName}},\n\nVeuillez trouver votre facture {{invoiceNumber}} de {{totalTtc}} {{currency}}.\n\nMerci pour votre confiance.',
+      body: 'Bonjour {{clientName}},\n\nVeuillez trouver votre facture {{invoiceNumber}} de {{totalTtc}} {{currency}}.\n\nMerci pour votre confiance.',
       footer: 'Raffia Weave Flow',
       isDefault: true,
     };
@@ -208,7 +234,8 @@ export class InvoicesService {
 
         referenceLevel = salesOrder.referenceLevel;
         if (referenceLevel === null) {
-          referenceLevel = await this.documentReferenceService.allocateNextReferenceLevel(tx);
+          referenceLevel =
+            await this.documentReferenceService.allocateNextReferenceLevel(tx);
           await tx.salesOrder.update({
             where: { id: salesOrder.id },
             data: { referenceLevel },
@@ -218,7 +245,10 @@ export class InvoicesService {
 
       let invoiceNumber: string;
       if (dto.invoiceNumber?.trim()) {
-        const parsed = this.parseInvoiceNumber(dto.invoiceNumber, normalizedType);
+        const parsed = this.parseInvoiceNumber(
+          dto.invoiceNumber,
+          normalizedType,
+        );
         if (referenceLevel !== null && parsed.level !== referenceLevel) {
           throw new BadRequestException(
             `Reference facture invalide: le niveau ${parsed.level} doit correspondre au niveau commande ${referenceLevel}`,
@@ -228,7 +258,9 @@ export class InvoicesService {
         referenceLevel = referenceLevel ?? parsed.level;
         invoiceNumber = parsed.number;
       } else {
-        referenceLevel = referenceLevel ?? (await this.documentReferenceService.allocateNextReferenceLevel(tx));
+        referenceLevel =
+          referenceLevel ??
+          (await this.documentReferenceService.allocateNextReferenceLevel(tx));
         invoiceNumber = this.buildInvoiceNumber(referenceLevel, normalizedType);
       }
 
@@ -264,7 +296,15 @@ export class InvoicesService {
             }),
           },
         },
-        include: { items: { include: { product: { select: { ref: true } }, variant: { select: { sku: true } } } }, client: true },
+        include: {
+          items: {
+            include: {
+              product: { select: { ref: true } },
+              variant: { select: { sku: true } },
+            },
+          },
+          client: true,
+        },
       });
     });
 
@@ -302,25 +342,27 @@ export class InvoicesService {
 
     // Quand la proforma est créée, notifier le resp général pour qu'il l'envoie au client
     if (normalizedType === 'PROFORMA') {
-      this.notificationsService.notifyRole('RESPONSABLE_GENERAL', {
-        type: 'proforma_ready',
-        title: '📄 Proforma prête à envoyer',
-        message: `${created.invoiceNumber} - ${created.client?.name ?? 'Client'} (${totalTtc.toFixed(2)} ${dto.currency ?? 'MGA'})`,
-        data: {
-          invoiceId: created.id,
-          invoiceNumber: created.invoiceNumber,
-          clientName: created.client?.name,
-          totalTtc,
-        },
-        actionUrl: `/invoices/${created.id}`,
-        priority: 'normal',
-      }).catch((err) =>
-        this.logger.error({
-          msg: 'Notification proforma error',
-          invoiceId: created.id,
-          error: err instanceof Error ? err.message : String(err),
-        }),
-      );
+      this.notificationsService
+        .notifyRole('RESPONSABLE_GENERAL', {
+          type: 'proforma_ready',
+          title: '📄 Proforma prête à envoyer',
+          message: `${created.invoiceNumber} - ${created.client?.name ?? 'Client'} (${totalTtc.toFixed(2)} ${dto.currency ?? 'MGA'})`,
+          data: {
+            invoiceId: created.id,
+            invoiceNumber: created.invoiceNumber,
+            clientName: created.client?.name,
+            totalTtc,
+          },
+          actionUrl: `/invoices/${created.id}`,
+          priority: 'normal',
+        })
+        .catch((err) =>
+          this.logger.error({
+            msg: 'Notification proforma error',
+            invoiceId: created.id,
+            error: err instanceof Error ? err.message : String(err),
+          }),
+        );
     }
 
     return created;
@@ -344,12 +386,15 @@ export class InvoicesService {
       const targetType = dto.type
         ? this.normalizeInvoiceType(dto.type)
         : current.type;
-      const targetSalesOrderId = dto.salesOrderId ?? current.salesOrderId ?? null;
+      const targetSalesOrderId =
+        dto.salesOrderId ?? current.salesOrderId ?? null;
 
       const data: Prisma.InvoiceUpdateInput = {
         type: targetType,
         ...(dto.clientId !== undefined ? { clientId: dto.clientId } : {}),
-        ...(dto.salesOrderId !== undefined ? { salesOrderId: dto.salesOrderId } : {}),
+        ...(dto.salesOrderId !== undefined
+          ? { salesOrderId: dto.salesOrderId }
+          : {}),
         ...(dto.status !== undefined ? { status: dto.status } : {}),
         ...(dto.currency !== undefined ? { currency: dto.currency } : {}),
         ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
@@ -397,7 +442,10 @@ export class InvoicesService {
         data,
       });
 
-      if (data.referenceLevel !== undefined && typeof data.referenceLevel === 'number') {
+      if (
+        data.referenceLevel !== undefined &&
+        typeof data.referenceLevel === 'number'
+      ) {
         const referenceLevel = data.referenceLevel;
         await tx.invoiceItem.updateMany({
           where: { invoiceId: id },
@@ -481,5 +529,4 @@ export class InvoicesService {
       level: Number(match[1]),
     };
   }
-
 }

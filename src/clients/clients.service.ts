@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
 import type { Prisma } from '../generated/prisma/client';
@@ -8,7 +12,10 @@ import { enumWhere } from '../common/prisma/enum-filter.util';
 import { dateFieldWhere } from '../common/query/date-range.util';
 import { buildFrenchTableTextWhere } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
-import { compressBufferIfNeeded, decompressBufferIfNeeded } from '../ged/compression.util';
+import {
+  compressBufferIfNeeded,
+  decompressBufferIfNeeded,
+} from '../ged/compression.util';
 import { DEFAULT_GED_BUCKET_RAW } from '../ged/ged.constants';
 import { GedPathsService } from '../ged/ged-paths.service';
 import { MinioService } from '../ged/minio.service';
@@ -60,35 +67,39 @@ export class ClientsService {
   }
 
   findOne(id: string) {
-    return this.prisma.client.findUnique({
-      where: { id },
-      include: { fiscalCards: { orderBy: { createdAt: 'desc' } } },
-    }).then((client) => {
-      if (!client) return client;
-      const today = new Date();
-      const isFiscalCardsUpToDate =
-        client.type === 'B2B'
-          ? client.fiscalCards.some((card) => card.validUntil >= today)
-          : true;
+    return this.prisma.client
+      .findUnique({
+        where: { id },
+        include: { fiscalCards: { orderBy: { createdAt: 'desc' } } },
+      })
+      .then((client) => {
+        if (!client) return client;
+        const today = new Date();
+        const isFiscalCardsUpToDate =
+          client.type === 'B2B'
+            ? client.fiscalCards.some((card) => card.validUntil >= today)
+            : true;
 
-      return {
-        ...client,
-        isFiscalCardsUpToDate,
-      };
-    });
+        return {
+          ...client,
+          isFiscalCardsUpToDate,
+        };
+      });
   }
 
   async listFiscalCards(clientId: string) {
     await this.ensureClientExists(clientId);
-    return this.prisma.clientFiscalCard.findMany({
-      where: { clientId },
-      orderBy: { createdAt: 'desc' },
-    }).then((items) =>
-      items.map((item) => ({
-        ...item,
-        version: this.extractVersion(item.objectKey ?? item.storagePath),
-      })),
-    );
+    return this.prisma.clientFiscalCard
+      .findMany({
+        where: { clientId },
+        orderBy: { createdAt: 'desc' },
+      })
+      .then((items) =>
+        items.map((item) => ({
+          ...item,
+          version: this.extractVersion(item.objectKey ?? item.storagePath),
+        })),
+      );
   }
 
   async deleteFiscalCard(clientId: string, cardId: string) {
@@ -286,14 +297,14 @@ export class ClientsService {
 
     const legalForm = dto.legalForm ?? current.legalForm;
     this.assertCompanyRequirements(legalForm, {
-      email: dto.email !== undefined ? dto.email : current.email ?? undefined,
-      phone: dto.phone !== undefined ? dto.phone : current.phone ?? undefined,
+      email: dto.email !== undefined ? dto.email : (current.email ?? undefined),
+      phone: dto.phone !== undefined ? dto.phone : (current.phone ?? undefined),
       contactName:
         dto.contactName !== undefined
           ? dto.contactName
-          : current.contactName ?? undefined,
-      nif: dto.nif !== undefined ? dto.nif : current.nif ?? undefined,
-      stat: dto.stat !== undefined ? dto.stat : current.stat ?? undefined,
+          : (current.contactName ?? undefined),
+      nif: dto.nif !== undefined ? dto.nif : (current.nif ?? undefined),
+      stat: dto.stat !== undefined ? dto.stat : (current.stat ?? undefined),
     });
 
     return this.prisma.client.update({
@@ -305,11 +316,15 @@ export class ClientsService {
         ...(dto.status !== undefined ? { status: dto.status } : {}),
         ...(dto.email !== undefined ? { email: dto.email } : {}),
         ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
-        ...(dto.contactName !== undefined ? { contactName: dto.contactName } : {}),
+        ...(dto.contactName !== undefined
+          ? { contactName: dto.contactName }
+          : {}),
         ...(dto.nif !== undefined ? { nif: dto.nif } : {}),
         ...(dto.stat !== undefined ? { stat: dto.stat } : {}),
         ...(dto.siret !== undefined ? { siret: dto.siret } : {}),
-        ...(dto.addressLine !== undefined ? { addressLine: dto.addressLine } : {}),
+        ...(dto.addressLine !== undefined
+          ? { addressLine: dto.addressLine }
+          : {}),
         ...(dto.city !== undefined ? { city: dto.city } : {}),
         ...(dto.postalCode !== undefined ? { postalCode: dto.postalCode } : {}),
         ...(dto.country !== undefined ? { country: dto.country } : {}),
@@ -322,7 +337,9 @@ export class ClientsService {
     const items = await this.prisma.clientVariantPrice.findMany({
       where: { clientId },
       include: {
-        product: { select: { id: true, ref: true, name: true, basePrice: true } },
+        product: {
+          select: { id: true, ref: true, name: true, basePrice: true },
+        },
         variant: {
           select: {
             id: true,
@@ -342,7 +359,10 @@ export class ClientsService {
     }));
   }
 
-  async upsertVariantPrices(clientId: string, dto: UpsertClientVariantPricesDto) {
+  async upsertVariantPrices(
+    clientId: string,
+    dto: UpsertClientVariantPricesDto,
+  ) {
     const client = await this.prisma.client.findUnique({
       where: { id: clientId },
       select: { id: true, type: true },
@@ -366,7 +386,9 @@ export class ClientsService {
     for (const price of dto.prices) {
       const variant = variantById.get(price.variantId);
       if (!variant) {
-        throw new BadRequestException(`Variante introuvable: ${price.variantId}`);
+        throw new BadRequestException(
+          `Variante introuvable: ${price.variantId}`,
+        );
       }
       if (variant.productId !== price.productId) {
         throw new BadRequestException(
@@ -430,7 +452,9 @@ export class ClientsService {
         id: true,
         productId: true,
         priceOverride: true,
-        product: { select: { id: true, basePrice: true, name: true, ref: true } },
+        product: {
+          select: { id: true, basePrice: true, name: true, ref: true },
+        },
       },
     });
     if (!variant) {
@@ -442,7 +466,9 @@ export class ClientsService {
       );
     }
 
-    const catalogPrice = Number(variant.priceOverride ?? variant.product.basePrice);
+    const catalogPrice = Number(
+      variant.priceOverride ?? variant.product.basePrice,
+    );
 
     if (client.type === 'B2C') {
       return {

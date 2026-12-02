@@ -19,13 +19,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import {
-  RolesAllowed,
-  SALES_ROLES,
-} from '../auth/decorators/roles.decorator';
+import { RolesAllowed, SALES_ROLES } from '../auth/decorators/roles.decorator';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { ApiPaginatedResponse } from '../common/swagger/api-paginated-response.decorator';
 import { CatalogSharesService } from './catalog-shares.service';
@@ -61,7 +58,7 @@ export class CatalogSharesController {
 
   @Get('public/:token/products/:productId/images/:imageId')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Lire une image produit d\'un catalogue public' })
+  @ApiOperation({ summary: "Lire une image produit d'un catalogue public" })
   async getPublicProductImage(
     @Param('token') token: string,
     @Param('productId') productId: string,

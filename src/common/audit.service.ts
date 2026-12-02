@@ -31,7 +31,6 @@ export class AuditService {
         },
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       console.error('Error logging audit:', error);
     }
   }

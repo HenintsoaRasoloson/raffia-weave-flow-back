@@ -36,9 +36,7 @@ describe('DeliveriesService quality gate', () => {
         }),
       },
       productionOrder: {
-        findMany: jest.fn().mockResolvedValue([
-          { orderNumber: 'OF/000001' },
-        ]),
+        findMany: jest.fn().mockResolvedValue([{ orderNumber: 'OF/000001' }]),
       },
     } as unknown as PrismaService;
     const service = buildService(prisma);

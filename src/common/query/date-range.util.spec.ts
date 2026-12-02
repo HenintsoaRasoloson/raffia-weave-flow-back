@@ -13,9 +13,11 @@ describe('date-range.util', () => {
     expect(buildDateRangeFilter('2026-01-01T00:00:00.000Z')).toEqual({
       gte: new Date('2026-01-01T00:00:00.000Z'),
     });
-    expect(buildDateRangeFilter(undefined, '2026-12-31T23:59:59.999Z')).toEqual({
-      lte: new Date('2026-12-31T23:59:59.999Z'),
-    });
+    expect(buildDateRangeFilter(undefined, '2026-12-31T23:59:59.999Z')).toEqual(
+      {
+        lte: new Date('2026-12-31T23:59:59.999Z'),
+      },
+    );
     expect(
       buildDateRangeFilter(
         '2026-01-01T00:00:00.000Z',

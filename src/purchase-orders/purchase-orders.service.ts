@@ -1,11 +1,16 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client';
 import {
-  PurchaseOrderStatus,
-} from '../generated/prisma/client';
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client';
+import { PurchaseOrderStatus } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { AuditService } from '../common/audit.service';
@@ -39,7 +44,9 @@ export class PurchaseOrdersService {
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['orderNumber'],
-      relations: [{ table: 'Supplier', columns: ['name'], foreignKey: 'supplierId' }],
+      relations: [
+        { table: 'Supplier', columns: ['name'], foreignKey: 'supplierId' },
+      ],
     });
     const where: Prisma.PurchaseOrderWhereInput = {
       ...enumWhere('status', query.status, PurchaseOrderStatus),
@@ -53,7 +60,11 @@ export class PurchaseOrdersService {
         tx.purchaseOrder.findMany({
           where,
           include: { supplier: true, items: true, payments: true },
-          orderBy: resolveOrderBy(query, PURCHASE_ORDER_SORT_FIELDS, 'orderDate'),
+          orderBy: resolveOrderBy(
+            query,
+            PURCHASE_ORDER_SORT_FIELDS,
+            'orderDate',
+          ),
           skip: (page - 1) * pageSize,
           take: pageSize,
         }),
@@ -90,7 +101,8 @@ export class PurchaseOrdersService {
         referenceLevel = parsed.level;
         orderNumber = parsed.number;
       } else {
-        referenceLevel = await this.documentReferenceService.allocateNextReferenceLevel(tx);
+        referenceLevel =
+          await this.documentReferenceService.allocateNextReferenceLevel(tx);
         orderNumber = this.documentReferenceService.buildReferenceNumber(
           PURCHASE_ORDER_PREFIX,
           referenceLevel,
@@ -152,7 +164,10 @@ export class PurchaseOrdersService {
         include: { supplier: true, items: true, payments: true },
       });
 
-      if (data.referenceLevel !== undefined && typeof data.referenceLevel === 'number') {
+      if (
+        data.referenceLevel !== undefined &&
+        typeof data.referenceLevel === 'number'
+      ) {
         await tx.purchaseOrderItem.updateMany({
           where: { purchaseOrderId: id },
           data: { referenceLevel: data.referenceLevel },
@@ -362,4 +377,3 @@ export class PurchaseOrdersService {
     return this.prisma.purchaseOrder.delete({ where: { id } });
   }
 }
-

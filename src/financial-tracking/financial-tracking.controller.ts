@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -52,7 +60,9 @@ export class FinancialTrackingController {
   }
 
   @Get('categories')
-  @ApiOperation({ summary: 'Lister les categories structurees de suivi financier' })
+  @ApiOperation({
+    summary: 'Lister les categories structurees de suivi financier',
+  })
   @ApiOkResponse({ description: 'Categories financieres actives et systeme' })
   listLedgerCategories() {
     return this.financialTrackingService.listLedgerCategories();

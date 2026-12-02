@@ -1,5 +1,10 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GlobalSearchQueryDto } from './dto/global-search-query.dto';
 import { GlobalSearchResponseDto } from './dto/global-search-response.dto';
@@ -22,7 +27,9 @@ export class SearchController {
     description: 'Resultats agregees par entite',
     type: GlobalSearchResponseDto,
   })
-  global(@Query() query: GlobalSearchQueryDto): Promise<GlobalSearchResponseDto> {
+  global(
+    @Query() query: GlobalSearchQueryDto,
+  ): Promise<GlobalSearchResponseDto> {
     return this.searchService.globalSearch(query);
   }
 }

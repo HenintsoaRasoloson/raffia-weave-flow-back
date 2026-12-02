@@ -1,10 +1,17 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../generated/prisma/client';
 import { CatalogShareStatus } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { ProductsService } from '../products/products.service';
@@ -49,7 +56,12 @@ export type PublicCatalogShareProduct = {
   imageId: string | null;
 };
 
-const CATALOG_SHARE_SORT_FIELDS = ['createdAt', 'title', 'expiresAt', 'viewCount'] as const;
+const CATALOG_SHARE_SORT_FIELDS = [
+  'createdAt',
+  'title',
+  'expiresAt',
+  'viewCount',
+] as const;
 
 @Injectable()
 export class CatalogSharesService {
@@ -64,7 +76,9 @@ export class CatalogSharesService {
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['title', 'token'],
-      relations: [{ table: 'Client', columns: ['name'], foreignKey: 'clientId' }],
+      relations: [
+        { table: 'Client', columns: ['name'], foreignKey: 'clientId' },
+      ],
     });
     const where: Prisma.CatalogShareWhereInput = {
       ...enumWhere('status', query.status, CatalogShareStatus),
@@ -83,7 +97,11 @@ export class CatalogSharesService {
               include: { product: true },
             },
           },
-          orderBy: resolveOrderBy(query, CATALOG_SHARE_SORT_FIELDS, 'createdAt'),
+          orderBy: resolveOrderBy(
+            query,
+            CATALOG_SHARE_SORT_FIELDS,
+            'createdAt',
+          ),
           skip: (page - 1) * pageSize,
           take: pageSize,
         }),
@@ -132,7 +150,10 @@ export class CatalogSharesService {
     });
   }
 
-  update(id: string, dto: UpdateCatalogShareDto): Promise<CatalogShareWithClientAndProducts> {
+  update(
+    id: string,
+    dto: UpdateCatalogShareDto,
+  ): Promise<CatalogShareWithClientAndProducts> {
     return this.prisma.catalogShare.update({
       where: { id },
       data: {
@@ -141,7 +162,9 @@ export class CatalogSharesService {
         ...(dto.expiresAt !== undefined
           ? { expiresAt: dto.expiresAt ? new Date(dto.expiresAt) : null }
           : {}),
-        ...(dto.maxViewCount !== undefined ? { maxViewCount: dto.maxViewCount } : {}),
+        ...(dto.maxViewCount !== undefined
+          ? { maxViewCount: dto.maxViewCount }
+          : {}),
         ...(dto.status ? { status: dto.status } : {}),
       },
       include: {
@@ -249,10 +272,7 @@ export class CatalogSharesService {
       throw new BadRequestException('Catalog share has expired.');
     }
 
-    if (
-      share.maxViewCount !== null &&
-      share.viewCount >= share.maxViewCount
-    ) {
+    if (share.maxViewCount !== null && share.viewCount >= share.maxViewCount) {
       throw new BadRequestException(
         'Catalog share has reached its maximum number of views.',
       );
@@ -279,7 +299,11 @@ export class CatalogSharesService {
     };
   }
 
-  async getPublicProductImage(token: string, productId: string, imageId: string) {
+  async getPublicProductImage(
+    token: string,
+    productId: string,
+    imageId: string,
+  ) {
     const share = await this.prisma.catalogShare.findUnique({
       where: { token },
       select: {

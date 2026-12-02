@@ -5,7 +5,10 @@ export class AuthSessionDto {
   @ApiProperty({ type: () => AuthUserDto })
   user!: AuthUserDto;
 
-  @ApiProperty({ type: String, example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
+  @ApiProperty({
+    type: String,
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  })
   accessToken!: string;
 
   @ApiProperty({ type: String })

@@ -36,26 +36,28 @@ describe('InvoicesService sales-order invoicing', () => {
   it('marks the linked sales order INVOICED when creating a FINAL invoice', async () => {
     const updateStatus = jest.fn().mockResolvedValue({});
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (cb: (tx: unknown) => unknown) =>
-        cb({
-          salesOrder: {
-            findUnique: jest.fn().mockResolvedValue({
-              id: 'so1',
-              referenceLevel: 1,
-            }),
-          },
-          invoice: {
-            create: jest.fn().mockResolvedValue({
-              id: 'inv1',
-              invoiceNumber: 'FAC/000001',
-              type: InvoiceType.FINAL,
-              status: InvoiceStatus.ISSUED,
-              salesOrderId: 'so1',
-              client: { name: 'Client' },
-            }),
-          },
-        }),
-      ),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (cb: (tx: unknown) => unknown) =>
+          cb({
+            salesOrder: {
+              findUnique: jest.fn().mockResolvedValue({
+                id: 'so1',
+                referenceLevel: 1,
+              }),
+            },
+            invoice: {
+              create: jest.fn().mockResolvedValue({
+                id: 'inv1',
+                invoiceNumber: 'FAC/000001',
+                type: InvoiceType.FINAL,
+                status: InvoiceStatus.ISSUED,
+                salesOrderId: 'so1',
+                client: { name: 'Client' },
+              }),
+            },
+          }),
+        ),
     } as unknown as PrismaService;
 
     const service = buildService(prisma, {
@@ -79,26 +81,28 @@ describe('InvoicesService sales-order invoicing', () => {
   it('does not mark the sales order INVOICED for a PROFORMA', async () => {
     const updateStatus = jest.fn().mockResolvedValue({});
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (cb: (tx: unknown) => unknown) =>
-        cb({
-          salesOrder: {
-            findUnique: jest.fn().mockResolvedValue({
-              id: 'so1',
-              referenceLevel: 1,
-            }),
-          },
-          invoice: {
-            create: jest.fn().mockResolvedValue({
-              id: 'inv1',
-              invoiceNumber: 'PRO/000001',
-              type: InvoiceType.PROFORMA,
-              status: InvoiceStatus.ISSUED,
-              salesOrderId: 'so1',
-              client: { name: 'Client' },
-            }),
-          },
-        }),
-      ),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (cb: (tx: unknown) => unknown) =>
+          cb({
+            salesOrder: {
+              findUnique: jest.fn().mockResolvedValue({
+                id: 'so1',
+                referenceLevel: 1,
+              }),
+            },
+            invoice: {
+              create: jest.fn().mockResolvedValue({
+                id: 'inv1',
+                invoiceNumber: 'PRO/000001',
+                type: InvoiceType.PROFORMA,
+                status: InvoiceStatus.ISSUED,
+                salesOrderId: 'so1',
+                client: { name: 'Client' },
+              }),
+            },
+          }),
+        ),
     } as unknown as PrismaService;
 
     const service = buildService(prisma, {

@@ -18,7 +18,8 @@ describe('InvoiceDocumentsService', () => {
         findMany: jest.fn().mockResolvedValue([
           {
             id: 'doc-1',
-            objectKey: 'finance/invoice/inv-1/signed_final/2026/07/23/v3/file.pdf',
+            objectKey:
+              'finance/invoice/inv-1/signed_final/2026/07/23/v3/file.pdf',
             storagePath: null,
           },
         ]),

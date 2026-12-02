@@ -72,7 +72,9 @@ describe('RolesGuard', () => {
 
   it('reads ROLES_KEY metadata', () => {
     (reflector.getAllAndOverride as jest.Mock).mockReturnValue([]);
-    guard.canActivate(contextWithUser({ sub: 'u1', role: 'GERANT', isAdmin: false }));
+    guard.canActivate(
+      contextWithUser({ sub: 'u1', role: 'GERANT', isAdmin: false }),
+    );
     expect(reflector.getAllAndOverride).toHaveBeenCalledWith(
       ROLES_KEY,
       expect.any(Array),

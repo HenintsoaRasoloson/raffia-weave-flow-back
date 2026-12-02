@@ -16,7 +16,9 @@ describe('financial-tracking.math', () => {
   it('resolves a default 30-day period when dates are omitted', () => {
     const { from, to } = resolvePeriod();
     expect(to.getTime()).toBeGreaterThan(from.getTime());
-    expect(to.getTime() - from.getTime()).toBeGreaterThanOrEqual(29 * 24 * 60 * 60 * 1000);
+    expect(to.getTime() - from.getTime()).toBeGreaterThanOrEqual(
+      29 * 24 * 60 * 60 * 1000,
+    );
   });
 
   it('matches budget entries by direction, period and scopes', () => {

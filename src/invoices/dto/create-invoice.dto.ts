@@ -1,3 +1,4 @@
+import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -59,13 +60,35 @@ export class CreateInvoiceDto {
   @IsString()
   invoiceNumber?: string;
 
-  @ApiProperty({ example: 'FINAL', enum: ['PROFORMA', 'DEPOSIT', 'INTERMEDIATE', 'FINAL', 'CREDIT_NOTE'] })
+  @ApiProperty({
+    example: 'FINAL',
+    enum: ['PROFORMA', 'DEPOSIT', 'INTERMEDIATE', 'FINAL', 'CREDIT_NOTE'],
+  })
   @IsIn(['PROFORMA', 'DEPOSIT', 'INTERMEDIATE', 'FINAL', 'CREDIT_NOTE'])
   type!: 'PROFORMA' | 'DEPOSIT' | 'INTERMEDIATE' | 'FINAL' | 'CREDIT_NOTE';
 
-  @ApiPropertyOptional({ example: 'ISSUED', enum: ['DRAFT', 'ISSUED', 'SENT', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED'] })
+  @ApiPropertyOptional({
+    example: 'ISSUED',
+    enum: [
+      'DRAFT',
+      'ISSUED',
+      'SENT',
+      'PAID',
+      'PARTIALLY_PAID',
+      'OVERDUE',
+      'CANCELLED',
+    ],
+  })
   @IsOptional()
-  @IsIn(['DRAFT', 'ISSUED', 'SENT', 'PAID', 'PARTIALLY_PAID', 'OVERDUE', 'CANCELLED'])
+  @IsIn([
+    'DRAFT',
+    'ISSUED',
+    'SENT',
+    'PAID',
+    'PARTIALLY_PAID',
+    'OVERDUE',
+    'CANCELLED',
+  ])
   status?:
     | 'DRAFT'
     | 'ISSUED'
@@ -100,10 +123,10 @@ export class CreateInvoiceDto {
   @Type(() => CreateInvoiceItemDto)
   items?: CreateInvoiceItemDto[];
 
-  @ApiPropertyOptional({ example: 'MGA', enum: ['MGA', 'EUR'] })
+  @ApiPropertyOptional({ example: 'MGA', enum: SUPPORTED_CURRENCIES })
   @IsOptional()
   @IsString()
-  @IsIn(['MGA', 'EUR'])
+  @IsIn([...SUPPORTED_CURRENCIES])
   currency?: string;
 
   @ApiPropertyOptional({ example: 'Facture finale collection hiver' })

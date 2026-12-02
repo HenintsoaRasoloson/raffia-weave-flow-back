@@ -55,7 +55,9 @@ export class FinancialTrackingService {
     const overlapFilter = this.buildOverlapFilter(query.dateFrom, query.dateTo);
     const where = {
       ...(overlapFilter ?? {}),
-      ...(query.ledgerCategoryId ? { ledgerCategoryId: query.ledgerCategoryId } : {}),
+      ...(query.ledgerCategoryId
+        ? { ledgerCategoryId: query.ledgerCategoryId }
+        : {}),
       ...(query.clientId ? { clientId: query.clientId } : {}),
       ...(query.supplierId ? { supplierId: query.supplierId } : {}),
     };
@@ -118,8 +120,12 @@ export class FinancialTrackingService {
     return {
       items,
       totalBudgeted: round2(items.reduce((acc, item) => acc + item.amount, 0)),
-      totalActual: round2(items.reduce((acc, item) => acc + item.actualAmount, 0)),
-      totalVariance: round2(items.reduce((acc, item) => acc + item.variance, 0)),
+      totalActual: round2(
+        items.reduce((acc, item) => acc + item.actualAmount, 0),
+      ),
+      totalVariance: round2(
+        items.reduce((acc, item) => acc + item.variance, 0),
+      ),
     };
   }
 
@@ -128,31 +134,35 @@ export class FinancialTrackingService {
     const periodEnd = new Date(dto.periodEnd);
 
     if (periodEnd < periodStart) {
-      throw new BadRequestException('periodEnd doit etre posterieur ou egal a periodStart');
+      throw new BadRequestException(
+        'periodEnd doit etre posterieur ou egal a periodStart',
+      );
     }
 
-    return this.prisma.financialBudget.create({
-      data: {
-        label: dto.label.trim(),
-        direction: dto.direction,
-        amount: dto.amount,
-        currency: (dto.currency ?? 'MGA').toUpperCase(),
-        periodStart,
-        periodEnd,
-        ledgerCategoryId: dto.ledgerCategoryId,
-        clientId: dto.clientId,
-        supplierId: dto.supplierId,
-        notes: dto.notes,
-      },
-      include: {
-        ledgerCategory: true,
-        client: { select: { id: true, name: true } },
-        supplier: { select: { id: true, name: true } },
-      },
-    }).then((budget) => ({
-      ...budget,
-      amount: round2(budget.amount),
-    }));
+    return this.prisma.financialBudget
+      .create({
+        data: {
+          label: dto.label.trim(),
+          direction: dto.direction,
+          amount: dto.amount,
+          currency: (dto.currency ?? 'MGA').toUpperCase(),
+          periodStart,
+          periodEnd,
+          ledgerCategoryId: dto.ledgerCategoryId,
+          clientId: dto.clientId,
+          supplierId: dto.supplierId,
+          notes: dto.notes,
+        },
+        include: {
+          ledgerCategory: true,
+          client: { select: { id: true, name: true } },
+          supplier: { select: { id: true, name: true } },
+        },
+      })
+      .then((budget) => ({
+        ...budget,
+        amount: round2(budget.amount),
+      }));
   }
 
   async previewOverdueReminders(query: OverdueReminderQueryDto) {
@@ -172,20 +182,23 @@ export class FinancialTrackingService {
     const preview = await this.previewOverdueReminders(query);
 
     for (const item of preview.items) {
-      await this.notificationsService.notifyRole('RESPONSABLE_FINANCIER_STOCKS', {
-        type: 'invoice_overdue_reminder',
-        title: 'Facture client en retard',
-        message: `${item.invoiceNumber} - ${item.clientName} - ${item.outstandingAmount.toFixed(2)} MGA`,
-        data: {
-          invoiceId: item.id,
-          clientId: item.clientId,
-          daysOverdue: item.daysOverdue,
-          outstandingAmount: item.outstandingAmount,
-          reminderMessage: item.reminderMessage,
+      await this.notificationsService.notifyRole(
+        'RESPONSABLE_FINANCIER_STOCKS',
+        {
+          type: 'invoice_overdue_reminder',
+          title: 'Facture client en retard',
+          message: `${item.invoiceNumber} - ${item.clientName} - ${item.outstandingAmount.toFixed(2)} MGA`,
+          data: {
+            invoiceId: item.id,
+            clientId: item.clientId,
+            daysOverdue: item.daysOverdue,
+            outstandingAmount: item.outstandingAmount,
+            reminderMessage: item.reminderMessage,
+          },
+          actionUrl: `/invoices/${item.id}`,
+          priority: item.daysOverdue >= 15 ? 'high' : 'normal',
         },
-        actionUrl: `/invoices/${item.id}`,
-        priority: item.daysOverdue >= 15 ? 'high' : 'normal',
-      });
+      );
     }
 
     if (preview.items.length > 0) {
@@ -204,14 +217,18 @@ export class FinancialTrackingService {
 
     return {
       ...preview,
-      notifiedRoles: preview.items.length > 0
-        ? ['RESPONSABLE_FINANCIER_STOCKS', 'GERANT']
-        : [],
+      notifiedRoles:
+        preview.items.length > 0
+          ? ['RESPONSABLE_FINANCIER_STOCKS', 'GERANT']
+          : [],
     };
   }
 
   async previewBudgetAlerts(query: BudgetAlertQueryDto) {
-    const dateRange = this.resolveBudgetAlertPeriod(query.dateFrom, query.dateTo);
+    const dateRange = this.resolveBudgetAlertPeriod(
+      query.dateFrom,
+      query.dateTo,
+    );
     const budgets = await this.listBudgets({
       dateFrom: dateRange.from.toISOString(),
       dateTo: dateRange.to.toISOString(),
@@ -239,7 +256,11 @@ export class FinancialTrackingService {
         varianceRate: budget.varianceRate,
         periodStart: budget.periodStart,
         periodEnd: budget.periodEnd,
-        alertMessage: this.buildBudgetAlertMessage(budget.label, budget.variance, budget.varianceRate),
+        alertMessage: this.buildBudgetAlertMessage(
+          budget.label,
+          budget.variance,
+          budget.varianceRate,
+        ),
       }));
 
     return {
@@ -250,7 +271,9 @@ export class FinancialTrackingService {
         limit,
       },
       total: items.length,
-      totalVarianceAmount: round2(items.reduce((acc, item) => acc + item.variance, 0)),
+      totalVarianceAmount: round2(
+        items.reduce((acc, item) => acc + item.variance, 0),
+      ),
       items,
     };
   }
@@ -279,9 +302,10 @@ export class FinancialTrackingService {
 
     return {
       ...preview,
-      notifiedRoles: preview.items.length > 0
-        ? ['RESPONSABLE_FINANCIER_STOCKS', 'GERANT']
-        : [],
+      notifiedRoles:
+        preview.items.length > 0
+          ? ['RESPONSABLE_FINANCIER_STOCKS', 'GERANT']
+          : [],
     };
   }
 
@@ -308,7 +332,9 @@ export class FinancialTrackingService {
       ...(query.type ? { entryType: query.type } : {}),
       ...(query.clientId ? { clientId: query.clientId } : {}),
       ...(query.supplierId ? { supplierId: query.supplierId } : {}),
-      ...(query.ledgerCategoryId ? { ledgerCategoryId: query.ledgerCategoryId } : {}),
+      ...(query.ledgerCategoryId
+        ? { ledgerCategoryId: query.ledgerCategoryId }
+        : {}),
       ...(dateFilter ? { entryDate: dateFilter } : {}),
       ...textWhere,
     };

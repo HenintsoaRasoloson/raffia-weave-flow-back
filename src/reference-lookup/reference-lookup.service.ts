@@ -5,10 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export class ReferenceLookupService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findByLevelOrRef(input: {
-    level?: number;
-    ref?: string;
-  }) {
+  async findByLevelOrRef(input: { level?: number; ref?: string }) {
     const level = this.resolveLevel(input);
 
     const [

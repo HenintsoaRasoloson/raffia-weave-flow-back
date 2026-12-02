@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { UserRole } from '../../generated/prisma/client';
-import { JwtAccessPayload } from '../auth.types';
+import type { AuthenticatedRequest } from '../auth.types';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 
 @Injectable()
@@ -23,8 +23,8 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest();
-    const user = request.user as JwtAccessPayload | undefined;
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const user = request.user;
 
     if (!user?.sub) {
       throw new ForbiddenException('Connexion requise.');

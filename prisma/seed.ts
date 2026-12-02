@@ -8,6 +8,7 @@ import {
   DEFAULT_EUR_TO_MGA_RATE,
 } from '../src/company-settings/company-settings.constants';
 import { DEFAULT_LEDGER_CATEGORIES } from '../src/financial-tracking/financial-categories.seed';
+import { seedDemoData } from './seeds/demo';
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -228,6 +229,11 @@ async function main() {
   await seedCategories();
   await seedColors();
   await seedLedgerCategories();
+
+  if (process.env.SEED_DEMO === 'true') {
+    await seedDemoData(prisma);
+    console.log('Demo data seeded.');
+  }
 
   console.log('Seed completed.');
   console.log('Comptes de base :');

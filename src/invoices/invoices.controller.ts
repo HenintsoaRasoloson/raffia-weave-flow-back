@@ -27,7 +27,7 @@ import {
   ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { AdminGuard } from '../auth/guards/admin.guard';
@@ -37,7 +37,7 @@ import {
   STOCK_FINANCE_ROLES,
 } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtAccessPayload } from '../auth/auth.types';
+import type { JwtAccessPayload } from '../auth/auth.types';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { ApiPaginatedResponse } from '../common/swagger/api-paginated-response.decorator';
 import { CreateInvoiceDocumentTemplateDto } from './dto/create-invoice-document-template.dto';
@@ -81,18 +81,22 @@ export class InvoicesController {
   }
 
   @Get('templates/:type')
-  @ApiOperation({ summary: 'Récupérer le template d\'un type de facture' })
+  @ApiOperation({ summary: "Récupérer le template d'un type de facture" })
   @ApiOkResponse({
     description: 'Template trouvé',
     type: InvoiceTemplateResponseDto,
   })
-  getTemplate(@Param('type') type: string): Promise<InvoiceTemplateResponseDto> {
+  getTemplate(
+    @Param('type') type: string,
+  ): Promise<InvoiceTemplateResponseDto> {
     return this.invoicesService.getTemplate(type);
   }
 
   @Put('templates/:type')
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Créer ou mettre à jour le template d\'un type de facture' })
+  @ApiOperation({
+    summary: "Créer ou mettre à jour le template d'un type de facture",
+  })
   @ApiOkResponse({
     description: 'Template upserté',
     type: InvoiceTemplateResponseDto,
@@ -238,7 +242,9 @@ export class InvoicesController {
       },
     }),
   )
-  @ApiOperation({ summary: 'Uploader une facture signée/cachetée (PDF ou image)' })
+  @ApiOperation({
+    summary: 'Uploader une facture signée/cachetée (PDF ou image)',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -276,7 +282,10 @@ export class InvoicesController {
     @Param('documentId') documentId: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const doc = await this.invoicesService.getDocumentForDownload(id, documentId);
+    const doc = await this.invoicesService.getDocumentForDownload(
+      id,
+      documentId,
+    );
     res.setHeader('Content-Type', doc.mimeType);
     res.setHeader(
       'Content-Disposition',
@@ -341,33 +350,35 @@ export class InvoicesController {
   @Post()
   @RolesAllowed(...STOCK_FINANCE_ROLES)
   @ApiOperation({ summary: 'Créer une facture' })
-  @ApiCreatedResponse({ description: 'Facture créée', type: InvoiceResponseDto })
-  create(
-    @Body() dto: CreateInvoiceDto,
-    @CurrentUser() user: JwtAccessPayload,
-  ) {
+  @ApiCreatedResponse({
+    description: 'Facture créée',
+    type: InvoiceResponseDto,
+  })
+  create(@Body() dto: CreateInvoiceDto, @CurrentUser() user: JwtAccessPayload) {
     return this.invoicesService.create(dto, user.sub);
   }
 
   @Patch(':id')
   @RolesAllowed(...STOCK_FINANCE_ROLES)
   @ApiOperation({ summary: 'Mettre à jour une facture' })
-  @ApiOkResponse({ description: 'Facture mise à jour', type: InvoiceResponseDto })
+  @ApiOkResponse({
+    description: 'Facture mise à jour',
+    type: InvoiceResponseDto,
+  })
   update(@Param('id') id: string, @Body() dto: UpdateInvoiceDto) {
     return this.invoicesService.update(id, dto);
   }
 
   @Patch(':id/mark-paid')
   @RolesAllowed(...STOCK_FINANCE_ROLES)
-  @ApiOperation({ summary: 'Marquer une facture comme intégralement payée (raccourci)' })
+  @ApiOperation({
+    summary: 'Marquer une facture comme intégralement payée (raccourci)',
+  })
   @ApiOkResponse({
     description: 'Facture marquée payée',
     type: InvoiceResponseDto,
   })
-  markPaid(
-    @Param('id') id: string,
-    @CurrentUser() user: JwtAccessPayload,
-  ) {
+  markPaid(@Param('id') id: string, @CurrentUser() user: JwtAccessPayload) {
     return this.invoicesService.markPaidWithAudit(id, user.sub);
   }
 
@@ -379,7 +390,10 @@ export class InvoicesController {
       'Ajoute un montant encaissé. Passe automatiquement en PARTIALLY_PAID ' +
       'ou PAID selon si le total TTC est atteint.',
   })
-  @ApiOkResponse({ description: 'Paiement enregistré', type: InvoiceResponseDto })
+  @ApiOkResponse({
+    description: 'Paiement enregistré',
+    type: InvoiceResponseDto,
+  })
   recordPayment(
     @Param('id') id: string,
     @Body() dto: RecordPaymentDto,

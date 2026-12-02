@@ -43,14 +43,17 @@ export class ListQueryDto {
   @IsString()
   status?: string;
 
-  @ApiPropertyOptional({ description: 'Filtre de type / origine / role selon le module' })
+  @ApiPropertyOptional({
+    description: 'Filtre de type / origine / role selon le module',
+  })
   @IsOptional()
   @Transform(({ value }) => normalizeEnumParam(value))
   @IsString()
   type?: string;
 
   @ApiPropertyOptional({
-    description: 'Date debut (ISO). Champ cible selon le module (createdAt, orderDate, issueDate...).',
+    description:
+      'Date debut (ISO). Champ cible selon le module (createdAt, orderDate, issueDate...).',
     example: '2026-01-01T00:00:00.000Z',
   })
   @IsOptional()
@@ -58,7 +61,8 @@ export class ListQueryDto {
   dateFrom?: string;
 
   @ApiPropertyOptional({
-    description: 'Date fin (ISO). Champ cible selon le module (createdAt, orderDate, issueDate...).',
+    description:
+      'Date fin (ISO). Champ cible selon le module (createdAt, orderDate, issueDate...).',
     example: '2026-12-31T23:59:59.999Z',
   })
   @IsOptional()
@@ -72,7 +76,7 @@ export class ListQueryDto {
 
   @ApiPropertyOptional({
     description:
-      'Filtre propriété produit (COMPANY = catalogue, CLIENT = modèle client). Utilisé avec clientId = ownerClientId pour les modèles d\'un client.',
+      "Filtre propriété produit (COMPANY = catalogue, CLIENT = modèle client). Utilisé avec clientId = ownerClientId pour les modèles d'un client.",
     enum: ['COMPANY', 'CLIENT'],
   })
   @IsOptional()
@@ -114,7 +118,8 @@ export class ListQueryDto {
   active?: boolean;
 
   @ApiPropertyOptional({
-    description: 'Champ de tri whitelisté côté service (ex. createdAt, name, orderDate).',
+    description:
+      'Champ de tri whitelisté côté service (ex. createdAt, name, orderDate).',
   })
   @IsOptional()
   @Transform(({ value }) => trimQueryValue(value))

@@ -1,13 +1,23 @@
+import { PurchaseOrderStatus } from '../../generated/prisma/client';
+import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsArray, IsDateString, IsIn, IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsDateString,
+  IsEnum,
+  IsIn,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { CreatePurchaseOrderItemDto } from './create-purchase-order-item.dto';
 
 export class CreatePurchaseOrderDto {
   @ApiPropertyOptional({
     example: 'ACH/000188',
     description:
-      'Reference bon d\'achat. Si absente, elle est generee automatiquement.',
+      "Reference bon d'achat. Si absente, elle est generee automatiquement.",
   })
   @IsOptional()
   @IsString()
@@ -26,15 +36,17 @@ export class CreatePurchaseOrderDto {
   @IsDateString()
   expectedAt?: string;
 
-  @ApiPropertyOptional({ enum: ['DRAFT', 'CONFIRMED', 'IN_TRANSIT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'] })
+  @ApiPropertyOptional({
+    enum: PurchaseOrderStatus,
+  })
   @IsOptional()
-  @IsIn(['DRAFT', 'CONFIRMED', 'IN_TRANSIT', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CANCELLED'])
-  status?: 'DRAFT' | 'CONFIRMED' | 'IN_TRANSIT' | 'PARTIALLY_RECEIVED' | 'RECEIVED' | 'CANCELLED';
+  @IsEnum(PurchaseOrderStatus)
+  status?: PurchaseOrderStatus;
 
-  @ApiPropertyOptional({ enum: ['MGA', 'EUR'], example: 'MGA' })
+  @ApiPropertyOptional({ enum: SUPPORTED_CURRENCIES, example: 'MGA' })
   @IsOptional()
   @IsString()
-  @IsIn(['MGA', 'EUR'])
+  @IsIn([...SUPPORTED_CURRENCIES])
   currency?: string;
 
   @ApiPropertyOptional()

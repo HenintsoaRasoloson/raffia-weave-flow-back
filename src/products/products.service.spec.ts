@@ -45,7 +45,9 @@ describe('ProductsService audit', () => {
         return cb(tx);
       }),
     } as unknown as PrismaService;
-    const audit = { log: jest.fn().mockResolvedValue(undefined) } as unknown as AuditService;
+    const audit = {
+      log: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService;
 
     const service = new ProductsService(
       prisma,

@@ -1,8 +1,15 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { ProductionStage, ProductionStatus } from '../generated/prisma/client';
+import {
+  Prisma,
+  ProductionStage,
+  ProductionStatus,
+} from '../generated/prisma/client';
 import type { AuditService } from '../common/audit.service';
 import type { DocumentReferenceService } from '../common/document-reference/document-reference.service';
-import { lockComponentsForUpdate } from '../common/stock/stock-lock.util';
+import {
+  lockComponentsForUpdate,
+  type LockedComponentRow,
+} from '../common/stock/stock-lock.util';
 import type { NotificationsService } from '../notifications/notifications.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { SalesOrdersService } from '../sales-orders/sales-orders.service';
@@ -96,7 +103,9 @@ describe('ProductionOrdersService planning', () => {
 
   it('creates six default stages when creating an OF', async () => {
     const prisma = {
-      $transaction: jest.fn().mockImplementation(async (callback) => callback(prisma)),
+      $transaction: jest
+        .fn()
+        .mockImplementation(async (callback) => callback(prisma)),
       productionOrder: {
         create: jest.fn().mockResolvedValue({
           id: 'po-1',
@@ -237,10 +246,15 @@ describe('ProductionOrdersService consumeMaterials', () => {
     const audit = { log: jest.fn() } as unknown as AuditService;
 
     lockMock.mockResolvedValue(
-      new Map([
+      new Map<string, LockedComponentRow>([
         [
           'comp-1',
-          { id: 'comp-1', ref: 'C1', name: 'Raphia', stockQty: 10 },
+          {
+            id: 'comp-1',
+            ref: 'C1',
+            name: 'Raphia',
+            stockQty: 10 as unknown as Prisma.Decimal,
+          },
         ],
       ]),
     );
@@ -326,10 +340,15 @@ describe('ProductionOrdersService consumeMaterials', () => {
     } as unknown as PrismaService;
 
     lockMock.mockResolvedValue(
-      new Map([
+      new Map<string, LockedComponentRow>([
         [
           'comp-1',
-          { id: 'comp-1', ref: 'C1', name: 'Raphia', stockQty: 3 },
+          {
+            id: 'comp-1',
+            ref: 'C1',
+            name: 'Raphia',
+            stockQty: 3 as unknown as Prisma.Decimal,
+          },
         ],
       ]),
     );

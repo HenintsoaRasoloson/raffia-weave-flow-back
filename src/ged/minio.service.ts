@@ -10,7 +10,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 @Injectable()
 export class MinioService {
   private readonly enabled = process.env.MINIO_ENABLED === 'true';
-  private readonly endpoint = process.env.MINIO_ENDPOINT ?? 'http://localhost:9000';
+  private readonly endpoint =
+    process.env.MINIO_ENDPOINT ?? 'http://localhost:9000';
   private readonly region = process.env.MINIO_REGION ?? 'us-east-1';
   private readonly accessKeyId = process.env.MINIO_ACCESS_KEY ?? 'minioadmin';
   private readonly secretAccessKey =

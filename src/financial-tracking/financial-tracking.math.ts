@@ -21,7 +21,10 @@ export function round2(value: unknown): number {
 export function sum(
   values: Array<number | { toString(): string } | null | undefined>,
 ): number {
-  return values.reduce((total, value) => total + toNumber(value ?? 0), 0);
+  return values.reduce<number>(
+    (total, value) => total + toNumber(value ?? 0),
+    0,
+  );
 }
 
 export function sumLedgerEntries(
@@ -48,7 +51,10 @@ export function computeTrackedBalance(
   }, 0);
 }
 
-export function buildCostKey(productId: string, variantId: string | null): string {
+export function buildCostKey(
+  productId: string,
+  variantId: string | null,
+): string {
   return `${productId}::${variantId ?? 'base'}`;
 }
 
@@ -79,15 +85,22 @@ export function matchesBudgetEntry(
     supplierId?: string | null;
   },
 ): boolean {
-  const expectedEntryType = budget.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
+  const expectedEntryType =
+    budget.direction === 'INCOME' ? 'INCOME' : 'EXPENSE';
 
   if (entry.entryType !== expectedEntryType) {
     return false;
   }
-  if (entry.entryDate < budget.periodStart || entry.entryDate > budget.periodEnd) {
+  if (
+    entry.entryDate < budget.periodStart ||
+    entry.entryDate > budget.periodEnd
+  ) {
     return false;
   }
-  if (budget.ledgerCategoryId && entry.ledgerCategoryId !== budget.ledgerCategoryId) {
+  if (
+    budget.ledgerCategoryId &&
+    entry.ledgerCategoryId !== budget.ledgerCategoryId
+  ) {
     return false;
   }
   if (budget.clientId && entry.clientId !== budget.clientId) {
@@ -110,7 +123,13 @@ export function buildCategoryBreakdown(
 ) {
   const buckets = new Map<
     string,
-    { id: string | null; code: string; name: string; entryType: string; amount: number }
+    {
+      id: string | null;
+      code: string;
+      name: string;
+      entryType: string;
+      amount: number;
+    }
   >();
 
   for (const entry of entries) {

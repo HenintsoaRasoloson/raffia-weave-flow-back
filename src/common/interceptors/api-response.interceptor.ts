@@ -19,9 +19,10 @@ type ApiSuccessResponse<T> = {
 };
 
 @Injectable()
-export class ApiResponseInterceptor<T>
-  implements NestInterceptor<T, ApiSuccessResponse<T> | T>
-{
+export class ApiResponseInterceptor<T> implements NestInterceptor<
+  T,
+  ApiSuccessResponse<T> | T
+> {
   intercept(
     context: ExecutionContext,
     next: CallHandler<T>,

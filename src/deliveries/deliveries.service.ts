@@ -1,9 +1,16 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { DeliveryStatus } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -14,7 +21,12 @@ import { CreateDeliveryDto } from './dto/create-delivery.dto';
 import { UpdateDeliveryDto } from './dto/update-delivery.dto';
 
 const DELIVERY_PREFIX = 'LIV';
-const DELIVERY_SORT_FIELDS = ['createdAt', 'eta', 'deliveredAt', 'deliveryNumber'] as const;
+const DELIVERY_SORT_FIELDS = [
+  'createdAt',
+  'eta',
+  'deliveredAt',
+  'deliveryNumber',
+] as const;
 const SHIPPING_STATUSES: DeliveryStatus[] = [
   DeliveryStatus.IN_TRANSIT,
   DeliveryStatus.DELIVERED,
@@ -35,7 +47,9 @@ export class DeliveriesService {
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['deliveryNumber', 'carrier', 'trackingCode'],
-      relations: [{ table: 'Client', columns: ['name'], foreignKey: 'clientId' }],
+      relations: [
+        { table: 'Client', columns: ['name'], foreignKey: 'clientId' },
+      ],
     });
     const where: Prisma.DeliveryWhereInput = {
       ...enumWhere('status', query.status, DeliveryStatus),
@@ -85,7 +99,8 @@ export class DeliveriesService {
 
       let referenceLevel = salesOrder.referenceLevel;
       if (referenceLevel === null) {
-        referenceLevel = await this.documentReferenceService.allocateNextReferenceLevel(tx);
+        referenceLevel =
+          await this.documentReferenceService.allocateNextReferenceLevel(tx);
         await tx.salesOrder.update({
           where: { id: salesOrder.id },
           data: { referenceLevel },
@@ -156,10 +171,14 @@ export class DeliveriesService {
       }
 
       const data: Prisma.DeliveryUpdateInput = {
-        ...(dto.salesOrderId !== undefined ? { salesOrderId: dto.salesOrderId } : {}),
+        ...(dto.salesOrderId !== undefined
+          ? { salesOrderId: dto.salesOrderId }
+          : {}),
         ...(dto.clientId !== undefined ? { clientId: dto.clientId } : {}),
         ...(dto.carrier !== undefined ? { carrier: dto.carrier } : {}),
-        ...(dto.trackingCode !== undefined ? { trackingCode: dto.trackingCode } : {}),
+        ...(dto.trackingCode !== undefined
+          ? { trackingCode: dto.trackingCode }
+          : {}),
         ...(dto.status !== undefined ? { status: dto.status } : {}),
         ...(dto.notes !== undefined ? { notes: dto.notes } : {}),
       };
@@ -230,9 +249,8 @@ export class DeliveriesService {
     }
 
     // Notifier tous les rôles concernés
-    await this.notificationsService.notifyRoles(
-      ['GERANT', 'RESPONSABLE_GENERAL', 'RESPONSABLE_LIVRAISON'],
-      {
+    await this.notificationsService
+      .notifyRoles(['GERANT', 'RESPONSABLE_GENERAL', 'RESPONSABLE_LIVRAISON'], {
         type: 'delivery_completed',
         title: '🚚 Livraison effectuée',
         message: `Client: ${delivery.client?.name ?? 'Inconnu'} - ${delivery.deliveryNumber}`,
@@ -244,8 +262,7 @@ export class DeliveriesService {
         },
         actionUrl: `/deliveries/${id}`,
         priority: 'normal',
-      },
-    )
+      })
       .catch((err) => console.error('Notification error:', err));
 
     return updated;
@@ -275,4 +292,3 @@ export class DeliveriesService {
     );
   }
 }
-

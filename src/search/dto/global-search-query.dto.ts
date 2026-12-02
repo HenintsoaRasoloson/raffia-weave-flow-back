@@ -1,6 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { normalizeEnumParam, trimQueryValue } from '../../common/query/search.util';
+import {
+  normalizeEnumParam,
+  trimQueryValue,
+} from '../../common/query/search.util';
 import {
   IsDateString,
   IsIn,
@@ -115,7 +118,8 @@ export class GlobalSearchQueryDto {
   categoryId?: string;
 
   @ApiPropertyOptional({
-    description: 'Mode strict sur les references. exact = egalite exacte sur les champs reference.',
+    description:
+      'Mode strict sur les references. exact = egalite exacte sur les champs reference.',
     enum: ['contains', 'exact'],
     default: 'contains',
   })

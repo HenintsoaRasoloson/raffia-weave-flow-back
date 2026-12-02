@@ -13,11 +13,16 @@ jest.mock('../prisma/prisma.service', () => ({
 }));
 
 describe('SalesOrdersService price resolution', () => {
-  function buildService(prisma: PrismaService, productsService?: ProductsService) {
+  function buildService(
+    prisma: PrismaService,
+    productsService?: ProductsService,
+  ) {
     return new SalesOrdersService(
       prisma,
       { log: jest.fn() } as unknown as AuditService,
-      { notifyRoles: jest.fn().mockResolvedValue(undefined) } as unknown as NotificationsService,
+      {
+        notifyRoles: jest.fn().mockResolvedValue(undefined),
+      } as unknown as NotificationsService,
       { isEnabled: () => false } as unknown as MinioService,
       {} as GedPathsService,
       {
@@ -265,7 +270,9 @@ describe('SalesOrdersService status transitions', () => {
     return new SalesOrdersService(
       prisma,
       { log: jest.fn() } as unknown as AuditService,
-      { notifyRoles: jest.fn().mockResolvedValue(undefined) } as unknown as NotificationsService,
+      {
+        notifyRoles: jest.fn().mockResolvedValue(undefined),
+      } as unknown as NotificationsService,
       { isEnabled: () => false } as unknown as MinioService,
       {} as GedPathsService,
       {
@@ -312,4 +319,3 @@ describe('SalesOrdersService status transitions', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 });
-

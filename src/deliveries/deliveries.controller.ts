@@ -1,5 +1,21 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AdminGuard } from '../auth/guards/admin.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import {
@@ -29,7 +45,10 @@ export class DeliveriesController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Récupérer une livraison' })
-  @ApiOkResponse({ description: 'Livraison trouvée', type: DeliveryResponseDto })
+  @ApiOkResponse({
+    description: 'Livraison trouvée',
+    type: DeliveryResponseDto,
+  })
   findOne(@Param('id') id: string) {
     return this.deliveriesService.findOne(id);
   }
@@ -37,7 +56,10 @@ export class DeliveriesController {
   @Post()
   @RolesAllowed(...DELIVERY_ROLES)
   @ApiOperation({ summary: 'Créer une livraison' })
-  @ApiCreatedResponse({ description: 'Livraison créée', type: DeliveryResponseDto })
+  @ApiCreatedResponse({
+    description: 'Livraison créée',
+    type: DeliveryResponseDto,
+  })
   create(@Body() dto: CreateDeliveryDto) {
     return this.deliveriesService.create(dto);
   }
@@ -45,7 +67,10 @@ export class DeliveriesController {
   @Patch(':id')
   @RolesAllowed(...DELIVERY_ROLES)
   @ApiOperation({ summary: 'Mettre à jour une livraison' })
-  @ApiOkResponse({ description: 'Livraison mise à jour', type: DeliveryResponseDto })
+  @ApiOkResponse({
+    description: 'Livraison mise à jour',
+    type: DeliveryResponseDto,
+  })
   update(@Param('id') id: string, @Body() dto: UpdateDeliveryDto) {
     return this.deliveriesService.update(id, dto);
   }

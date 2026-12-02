@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
 import type { Prisma } from '../generated/prisma/client';
@@ -9,14 +13,20 @@ import {
 } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../common/audit.service';
 import { buildFieldChanges } from '../common/audit.util';
 import { NotificationsService } from '../notifications/notifications.service';
-import { compressBufferIfNeeded, decompressBufferIfNeeded } from '../ged/compression.util';
+import {
+  compressBufferIfNeeded,
+  decompressBufferIfNeeded,
+} from '../ged/compression.util';
 import { DEFAULT_GED_BUCKET_RAW } from '../ged/ged.constants';
 import { GedPathsService } from '../ged/ged-paths.service';
 import { MinioService } from '../ged/minio.service';
@@ -24,13 +34,21 @@ import { DocumentReferenceService } from '../common/document-reference/document-
 import type { PrismaTransactionClient } from '../common/document-reference/document-reference.service';
 import { SALES_ORDER_STATUS_TRANSITIONS } from '../common/domain/sales-order-status.transitions';
 import { ProductsService } from '../products/products.service';
-import { CreateSalesOrderDto, CreateSalesOrderItemDto } from './dto/create-sales-order.dto';
+import {
+  CreateSalesOrderDto,
+  CreateSalesOrderItemDto,
+} from './dto/create-sales-order.dto';
 import { UploadBatDocumentDto } from './dto/upload-bat-document.dto';
 import { UpdateSalesOrderStatusDto } from './dto/update-sales-order-status.dto';
 import { UpdateSalesOrderDto } from './dto/update-sales-order.dto';
 
 const SALES_ORDER_PREFIX = 'CMD';
-const SALES_ORDER_SORT_FIELDS = ['orderDate', 'createdAt', 'totalTtc', 'orderNumber'] as const;
+const SALES_ORDER_SORT_FIELDS = [
+  'orderDate',
+  'createdAt',
+  'totalTtc',
+  'orderNumber',
+] as const;
 
 @Injectable()
 export class SalesOrdersService {
@@ -50,7 +68,9 @@ export class SalesOrdersService {
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['orderNumber'],
-      relations: [{ table: 'Client', columns: ['name'], foreignKey: 'clientId' }],
+      relations: [
+        { table: 'Client', columns: ['name'], foreignKey: 'clientId' },
+      ],
     });
     const where: Prisma.SalesOrderWhereInput = {
       ...enumWhere('status', query.status, SalesOrderStatus),
@@ -64,7 +84,17 @@ export class SalesOrdersService {
       const [items, total] = await Promise.all([
         tx.salesOrder.findMany({
           where,
-          include: { client: true, items: { include: { product: { select: { ref: true } }, variant: { select: { sku: true } } } }, invoices: true, deliveries: true },
+          include: {
+            client: true,
+            items: {
+              include: {
+                product: { select: { ref: true } },
+                variant: { select: { sku: true } },
+              },
+            },
+            invoices: true,
+            deliveries: true,
+          },
           orderBy: resolveOrderBy(query, SALES_ORDER_SORT_FIELDS, 'orderDate'),
           skip: (page - 1) * pageSize,
           take: pageSize,
@@ -81,7 +111,12 @@ export class SalesOrdersService {
       where: { id },
       include: {
         client: true,
-        items: { include: { product: { select: { ref: true } }, variant: { select: { sku: true } } } },
+        items: {
+          include: {
+            product: { select: { ref: true } },
+            variant: { select: { sku: true } },
+          },
+        },
         invoices: true,
         deliveries: true,
         productionOrders: true,
@@ -96,15 +131,17 @@ export class SalesOrdersService {
 
   async listBatDocuments(salesOrderId: string) {
     await this.ensureSalesOrderExists(salesOrderId);
-    return this.prisma.batDocument.findMany({
-      where: { salesOrderId },
-      orderBy: { createdAt: 'desc' },
-    }).then((items) =>
-      items.map((item) => ({
-        ...item,
-        version: this.extractVersion(item.objectKey ?? item.storagePath),
-      })),
-    );
+    return this.prisma.batDocument
+      .findMany({
+        where: { salesOrderId },
+        orderBy: { createdAt: 'desc' },
+      })
+      .then((items) =>
+        items.map((item) => ({
+          ...item,
+          version: this.extractVersion(item.objectKey ?? item.storagePath),
+        })),
+      );
   }
 
   async deleteBatDocument(salesOrderId: string, documentId: string) {
@@ -313,7 +350,8 @@ export class SalesOrdersService {
         referenceLevel = parsed.level;
         orderNumber = parsed.number;
       } else {
-        referenceLevel = await this.documentReferenceService.allocateNextReferenceLevel(tx);
+        referenceLevel =
+          await this.documentReferenceService.allocateNextReferenceLevel(tx);
         orderNumber = this.documentReferenceService.buildReferenceNumber(
           SALES_ORDER_PREFIX,
           referenceLevel,
@@ -350,7 +388,15 @@ export class SalesOrdersService {
             }),
           },
         },
-        include: { items: { include: { product: { select: { ref: true } }, variant: { select: { sku: true } } } }, client: true },
+        include: {
+          items: {
+            include: {
+              product: { select: { ref: true } },
+              variant: { select: { sku: true } },
+            },
+          },
+          client: true,
+        },
       });
     });
 
@@ -435,7 +481,10 @@ export class SalesOrdersService {
         data,
       });
 
-      if (data.referenceLevel !== undefined && typeof data.referenceLevel === 'number') {
+      if (
+        data.referenceLevel !== undefined &&
+        typeof data.referenceLevel === 'number'
+      ) {
         const referenceLevel = data.referenceLevel;
         await tx.salesOrderItem.updateMany({
           where: { salesOrderId: id },
@@ -485,7 +534,11 @@ export class SalesOrdersService {
     return updated;
   }
 
-  async updateStatus(id: string, dto: UpdateSalesOrderStatusDto, userId?: string) {
+  async updateStatus(
+    id: string,
+    dto: UpdateSalesOrderStatusDto,
+    userId?: string,
+  ) {
     const order = await this.prisma.salesOrder.findUnique({
       where: { id },
       select: { status: true, batRequired: true, batApprovedAt: true },
@@ -563,13 +616,11 @@ export class SalesOrdersService {
     });
     if (!order) throw new NotFoundException('Commande introuvable');
     if (!order.batRequired) {
-      throw new BadRequestException(
-        'Cette commande ne nécessite pas de BAT.',
-      );
+      throw new BadRequestException('Cette commande ne nécessite pas de BAT.');
     }
     if (!order.batSentAt) {
       throw new BadRequestException(
-        'Le BAT n\'a pas encore été envoyé au client. Utilisez d\'abord /bat-send.',
+        "Le BAT n'a pas encore été envoyé au client. Utilisez d'abord /bat-send.",
       );
     }
     if (order.batApprovedAt) {
@@ -782,7 +833,11 @@ export class SalesOrdersService {
     objectKey: string | null;
     storagePath: string | null;
   }) {
-    if (document.bucket && document.objectKey && this.minioService.isEnabled()) {
+    if (
+      document.bucket &&
+      document.objectKey &&
+      this.minioService.isEnabled()
+    ) {
       await this.minioService.removeObject({
         bucket: document.bucket,
         key: document.objectKey,

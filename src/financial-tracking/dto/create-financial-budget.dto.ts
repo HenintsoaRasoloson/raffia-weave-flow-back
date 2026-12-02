@@ -1,3 +1,4 @@
+import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDateString,
@@ -29,11 +30,11 @@ export class CreateFinancialBudgetDto {
   @ApiPropertyOptional({
     example: 'MGA',
     default: 'MGA',
-    enum: ['MGA', 'EUR'],
+    enum: SUPPORTED_CURRENCIES,
   })
   @IsOptional()
   @IsString()
-  @IsIn(['MGA', 'EUR'])
+  @IsIn([...SUPPORTED_CURRENCIES])
   currency?: string;
 
   @ApiProperty({ example: '2026-07-01T00:00:00.000Z' })
@@ -49,12 +50,16 @@ export class CreateFinancialBudgetDto {
   @IsString()
   ledgerCategoryId?: string;
 
-  @ApiPropertyOptional({ description: 'Client cible si budget specifique client' })
+  @ApiPropertyOptional({
+    description: 'Client cible si budget specifique client',
+  })
   @IsOptional()
   @IsString()
   clientId?: string;
 
-  @ApiPropertyOptional({ description: 'Fournisseur cible si budget specifique fournisseur' })
+  @ApiPropertyOptional({
+    description: 'Fournisseur cible si budget specifique fournisseur',
+  })
   @IsOptional()
   @IsString()
   supplierId?: string;

@@ -11,11 +11,15 @@ describe('sort.util', () => {
   it('whitelists sortBy and falls back to default', () => {
     const allowed = ['createdAt', 'name'] as const;
     expect(
-      resolveOrderBy({ sortBy: 'name', sortOrder: 'asc' }, allowed, 'createdAt'),
+      resolveOrderBy(
+        { sortBy: 'name', sortOrder: 'asc' },
+        allowed,
+        'createdAt',
+      ),
     ).toEqual({ name: 'asc' });
-    expect(
-      resolveOrderBy({ sortBy: 'unknown' }, allowed, 'createdAt'),
-    ).toEqual({ createdAt: 'desc' });
+    expect(resolveOrderBy({ sortBy: 'unknown' }, allowed, 'createdAt')).toEqual(
+      { createdAt: 'desc' },
+    );
     expect(resolveOrderBy({}, allowed, 'name', 'asc')).toEqual({ name: 'asc' });
   });
 });

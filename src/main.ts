@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import dotenv from 'dotenv';
 import basicAuth from 'express-basic-auth';
 import helmet from 'helmet';
@@ -76,12 +77,13 @@ async function bootstrap() {
     .addBearerAuth()
     .build();
 
-  const documentFactory = () => SwaggerModule.createDocument(app, swaggerConfig);
+  const documentFactory = () =>
+    SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup(swaggerPath, app, documentFactory);
 
-  const server = await app.listen(process.env.PORT ?? 3000);
+  const server = (await app.listen(process.env.PORT ?? 3000)) as Server;
   server.setTimeout(HTTP_REQUEST_TIMEOUT_MS);
   server.headersTimeout = HTTP_HEADERS_TIMEOUT_MS;
   server.requestTimeout = HTTP_REQUEST_TIMEOUT_MS;
 }
-bootstrap();
+void bootstrap();

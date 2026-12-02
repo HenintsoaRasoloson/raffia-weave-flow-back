@@ -10,7 +10,8 @@ const INVOICE_TYPES = [
 
 export class InvoiceTemplateResponseDto {
   @ApiPropertyOptional({
-    description: 'Absent lorsque le template par défaut non persisté est renvoyé',
+    description:
+      'Absent lorsque le template par défaut non persisté est renvoyé',
     example: 'tpl123',
   })
   id?: string;

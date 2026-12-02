@@ -59,8 +59,11 @@ export class FinancialOverviewService {
           ...clientWhere,
         },
         select: {
+          entryDate: true,
           entryType: true,
           amount: true,
+          clientId: true,
+          supplierId: true,
           ledgerCategoryId: true,
           ledgerCategory: { select: { id: true, code: true, name: true } },
         },
@@ -166,26 +169,32 @@ export class FinancialOverviewService {
     const periodOutflows = sumLedgerEntries(periodEntries, 'EXPENSE');
     const invoicedTtc = sum(periodInvoices.map((invoice) => invoice.totalTtc));
     const invoicedHt = sum(periodInvoices.map((invoice) => invoice.subtotalHt));
-    const collectedAmount = sum(periodPayments.map((payment) => payment.amount));
+    const collectedAmount = sum(
+      periodPayments.map((payment) => payment.amount),
+    );
     const outstandingAmount = sum(
       periodInvoices.map(
-        (invoice) => toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
+        (invoice) =>
+          toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
       ),
     );
     const overdueAmount = sum(
       overdueInvoices.map(
-        (invoice) => toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
+        (invoice) =>
+          toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
       ),
     );
     const upcomingReceivables = sum(
       upcomingInvoices.map(
-        (invoice) => toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
+        (invoice) =>
+          toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
       ),
     );
     const purchaseCommitments = sum(
       upcomingPurchaseOrders.map(
         (purchaseOrder) =>
-          toNumber(purchaseOrder.totalHt) - toNumber(purchaseOrder.paidAmount ?? 0),
+          toNumber(purchaseOrder.totalHt) -
+          toNumber(purchaseOrder.paidAmount ?? 0),
       ),
     );
     const operatingExpenses = periodOutflows;
@@ -193,8 +202,11 @@ export class FinancialOverviewService {
       await this.estimateInvoiceCosts(periodInvoices);
     const estimatedMarginAmount = estimatedRevenueHt - estimatedCost;
     const estimatedMarginRate =
-      estimatedRevenueHt > 0 ? (estimatedMarginAmount / estimatedRevenueHt) * 100 : 0;
-    const projectedBalance = trackedBalance + upcomingReceivables - purchaseCommitments;
+      estimatedRevenueHt > 0
+        ? (estimatedMarginAmount / estimatedRevenueHt) * 100
+        : 0;
+    const projectedBalance =
+      trackedBalance + upcomingReceivables - purchaseCommitments;
     const budgetItems = budgets.map((budget) => {
       const actualAmount = sum(
         periodEntries
@@ -211,7 +223,8 @@ export class FinancialOverviewService {
         budgetAmount: round2(budgetAmount),
         actualAmount: round2(actualAmount),
         variance: round2(variance),
-        varianceRate: budgetAmount > 0 ? round2((variance / budgetAmount) * 100) : 0,
+        varianceRate:
+          budgetAmount > 0 ? round2((variance / budgetAmount) * 100) : 0,
         ledgerCategory: budget.ledgerCategory,
         periodStart: budget.periodStart,
         periodEnd: budget.periodEnd,
@@ -271,12 +284,15 @@ export class FinancialOverviewService {
             },
           ]
         : []),
-      ...(budgetItems.some((item) => item.direction === 'EXPENSE' && item.variance > 0)
+      ...(budgetItems.some(
+        (item) => item.direction === 'EXPENSE' && item.variance > 0,
+      )
         ? [
             {
               code: 'BUDGET_OVERRUN',
               severity: 'medium',
-              message: 'Au moins un budget de depense depasse le reel previsionnel',
+              message:
+                'Au moins un budget de depense depasse le reel previsionnel',
             },
           ]
         : []),
@@ -336,7 +352,8 @@ export class FinancialOverviewService {
         supplierName: purchaseOrder.supplier?.name ?? null,
         expectedAt: purchaseOrder.expectedAt,
         amount: round2(
-          toNumber(purchaseOrder.totalHt) - toNumber(purchaseOrder.paidAmount ?? 0),
+          toNumber(purchaseOrder.totalHt) -
+            toNumber(purchaseOrder.paidAmount ?? 0),
         ),
       })),
       alerts,
@@ -430,25 +447,32 @@ export class FinancialOverviewService {
     const collectedAmount = sum(payments.map((payment) => payment.amount));
     const outstandingAmount = sum(
       invoices.map(
-        (invoice) => toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
+        (invoice) =>
+          toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
       ),
     );
     const overdueInvoices = invoices.filter(
       (invoice) =>
         invoice.dueDate &&
         invoice.dueDate < now &&
-        ['ISSUED', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(invoice.status),
+        ['ISSUED', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(
+          invoice.status,
+        ),
     );
     const overdueAmount = sum(
       overdueInvoices.map(
-        (invoice) => toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
+        (invoice) =>
+          toNumber(invoice.totalTtc) - toNumber(invoice.paidAmount ?? 0),
       ),
     );
     const trackedBalance = computeTrackedBalance(ledgerEntries);
-    const { estimatedCost, estimatedRevenueHt } = await this.estimateInvoiceCosts(invoices);
+    const { estimatedCost, estimatedRevenueHt } =
+      await this.estimateInvoiceCosts(invoices);
     const estimatedMarginAmount = estimatedRevenueHt - estimatedCost;
     const estimatedMarginRate =
-      estimatedRevenueHt > 0 ? (estimatedMarginAmount / estimatedRevenueHt) * 100 : 0;
+      estimatedRevenueHt > 0
+        ? (estimatedMarginAmount / estimatedRevenueHt) * 100
+        : 0;
 
     return {
       client,
@@ -558,7 +582,8 @@ export class FinancialOverviewService {
         continue;
       }
 
-      const genericCost = unitCostMap.get(buildCostKey(item.productId, null)) ?? 0;
+      const genericCost =
+        unitCostMap.get(buildCostKey(item.productId, null)) ?? 0;
       const variantOnlyCost = item.variantId
         ? (unitCostMap.get(buildCostKey(item.productId, item.variantId)) ?? 0)
         : 0;

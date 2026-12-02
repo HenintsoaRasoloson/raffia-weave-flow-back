@@ -39,8 +39,7 @@ export class CreateCatalogShareDto {
   @ApiPropertyOptional({
     nullable: true,
     example: 1,
-    description:
-      'Nombre max de consultations publiques. Null = illimité.',
+    description: 'Nombre max de consultations publiques. Null = illimité.',
   })
   @IsOptional()
   @Type(() => Number)

@@ -56,10 +56,14 @@ import { UpdateCompanySettingsDto } from './dto/update-company-settings.dto';
 @ApiBearerAuth()
 @Controller('company-settings')
 export class CompanySettingsController {
-  constructor(private readonly companySettingsService: CompanySettingsService) {}
+  constructor(
+    private readonly companySettingsService: CompanySettingsService,
+  ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Recuperer les parametres societe (avec slots logos)' })
+  @ApiOperation({
+    summary: 'Recuperer les parametres societe (avec slots logos)',
+  })
   @ApiOkResponse({
     description: 'Parametres societe',
     type: CompanySettingsResponseDto,
@@ -97,7 +101,9 @@ export class CompanySettingsController {
 
   @Post('profiles')
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Ajouter une société (identité des documents officiels)' })
+  @ApiOperation({
+    summary: 'Ajouter une société (identité des documents officiels)',
+  })
   @ApiCreatedResponse({ type: CompanyProfileResponseDto })
   createProfile(
     @Body() dto: CreateCompanyProfileDto,
@@ -295,7 +301,9 @@ export class CompanySettingsController {
 
   @Delete('logos/:kind')
   @UseGuards(AdminGuard)
-  @ApiOperation({ summary: 'Supprimer le logo d un slot (rebascule sur primary)' })
+  @ApiOperation({
+    summary: 'Supprimer le logo d un slot (rebascule sur primary)',
+  })
   @ApiOkResponse({
     description: 'Logo supprimé',
     type: DeleteCompanyLogoResponseDto,

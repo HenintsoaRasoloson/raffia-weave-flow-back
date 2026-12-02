@@ -22,16 +22,13 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import {
-  RolesAllowed,
-  SALES_ROLES,
-} from '../auth/decorators/roles.decorator';
+import { RolesAllowed, SALES_ROLES } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtAccessPayload } from '../auth/auth.types';
+import type { JwtAccessPayload } from '../auth/auth.types';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { ApiPaginatedResponse } from '../common/swagger/api-paginated-response.decorator';
 import { CreateSalesOrderDto } from './dto/create-sales-order.dto';
@@ -57,13 +54,16 @@ export class SalesOrdersController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Récupérer une commande' })
-  @ApiOkResponse({ description: 'Commande trouvée', type: SalesOrderResponseDto })
+  @ApiOkResponse({
+    description: 'Commande trouvée',
+    type: SalesOrderResponseDto,
+  })
   findOne(@Param('id') id: string) {
     return this.salesOrdersService.findOne(id);
   }
 
   @Get(':id/bat-documents')
-  @ApiOperation({ summary: 'Lister les documents BAT d\'une commande' })
+  @ApiOperation({ summary: "Lister les documents BAT d'une commande" })
   @ApiOkResponse({ description: 'Documents BAT' })
   listBatDocuments(@Param('id') id: string) {
     return this.salesOrdersService.listBatDocuments(id);
@@ -113,7 +113,9 @@ export class SalesOrdersController {
   }
 
   @Get(':id/bat-documents/:documentId/download')
-  @ApiOperation({ summary: 'Télécharger un document BAT (décompression à la volée)' })
+  @ApiOperation({
+    summary: 'Télécharger un document BAT (décompression à la volée)',
+  })
   async downloadBatDocument(
     @Param('id') id: string,
     @Param('documentId') documentId: string,
@@ -187,7 +189,10 @@ export class SalesOrdersController {
   @Post()
   @RolesAllowed(...SALES_ROLES)
   @ApiOperation({ summary: 'Créer une commande' })
-  @ApiCreatedResponse({ description: 'Commande créée', type: SalesOrderResponseDto })
+  @ApiCreatedResponse({
+    description: 'Commande créée',
+    type: SalesOrderResponseDto,
+  })
   create(
     @Body() dto: CreateSalesOrderDto,
     @CurrentUser() user: JwtAccessPayload,
@@ -198,7 +203,10 @@ export class SalesOrdersController {
   @Patch(':id')
   @RolesAllowed(...SALES_ROLES)
   @ApiOperation({ summary: 'Mettre à jour une commande' })
-  @ApiOkResponse({ description: 'Commande mise à jour', type: SalesOrderResponseDto })
+  @ApiOkResponse({
+    description: 'Commande mise à jour',
+    type: SalesOrderResponseDto,
+  })
   update(
     @Param('id') id: string,
     @Body() dto: UpdateSalesOrderDto,
@@ -227,30 +235,27 @@ export class SalesOrdersController {
   @ApiOperation({
     summary: 'Marquer le BAT comme envoyé au client',
     description:
-      'Enregistre la date d\'envoi du Bon à Tirer (modèle/visuel) au client. ' +
+      "Enregistre la date d'envoi du Bon à Tirer (modèle/visuel) au client. " +
       'Nécessite batRequired = true sur la commande.',
   })
-  @ApiOkResponse({ description: 'BAT marqué envoyé', type: SalesOrderResponseDto })
-  sendBat(
-    @Param('id') id: string,
-    @CurrentUser() user: JwtAccessPayload,
-  ) {
+  @ApiOkResponse({
+    description: 'BAT marqué envoyé',
+    type: SalesOrderResponseDto,
+  })
+  sendBat(@Param('id') id: string, @CurrentUser() user: JwtAccessPayload) {
     return this.salesOrdersService.sendBat(id, user.sub);
   }
 
   @Patch(':id/bat-approve')
   @RolesAllowed(...SALES_ROLES)
   @ApiOperation({
-    summary: 'Enregistrer l\'approbation du BAT par le client',
+    summary: "Enregistrer l'approbation du BAT par le client",
     description:
       'Valide que le client a approuvé le Bon à Tirer. ' +
       'Débloque ensuite le passage en statut IN_PRODUCTION.',
   })
   @ApiOkResponse({ description: 'BAT approuvé', type: SalesOrderResponseDto })
-  approveBat(
-    @Param('id') id: string,
-    @CurrentUser() user: JwtAccessPayload,
-  ) {
+  approveBat(@Param('id') id: string, @CurrentUser() user: JwtAccessPayload) {
     return this.salesOrdersService.approveBat(id, user.sub);
   }
 

@@ -4,7 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { getAuthConfig } from './auth.config';
@@ -39,7 +39,9 @@ export class AuthService {
 
   async register(dto: RegisterDto): Promise<PublicUser> {
     const email = this.normalizeEmail(dto.email);
-    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email },
+    });
 
     if (existingUser) {
       throw new ConflictException('Email already registered.');
@@ -71,7 +73,10 @@ export class AuthService {
 
     await this.assertNotLocked(user);
 
-    const passwordMatches = await bcrypt.compare(dto.password, user.passwordHash);
+    const passwordMatches = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
 
     if (!passwordMatches) {
       await this.registerFailedAttempt(user);
@@ -135,7 +140,7 @@ export class AuthService {
       throw new UnauthorizedException('User not found.');
     }
 
-    return this.toPublicUser(user as AuthUserRecord);
+    return this.toPublicUser(user);
   }
 
   private async createSession(user: AuthUserRecord): Promise<AuthSession> {
@@ -143,11 +148,13 @@ export class AuthService {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: this.authConfig.accessTokenSecret,
-        expiresIn: this.authConfig.accessTokenTtl,
+        expiresIn: this.authConfig
+          .accessTokenTtl as JwtSignOptions['expiresIn'],
       }),
       this.jwtService.signAsync(payload, {
         secret: this.authConfig.refreshTokenSecret,
-        expiresIn: this.authConfig.refreshTokenTtl,
+        expiresIn: this.authConfig
+          .refreshTokenTtl as JwtSignOptions['expiresIn'],
       }),
     ]);
 
@@ -209,7 +216,9 @@ export class AuthService {
         where: { id: user.id },
         data: {
           failedLoginAttempts: 0,
-          lockedUntil: new Date(Date.now() + this.authConfig.lockMinutes * 60_000),
+          lockedUntil: new Date(
+            Date.now() + this.authConfig.lockMinutes * 60_000,
+          ),
         },
       });
 

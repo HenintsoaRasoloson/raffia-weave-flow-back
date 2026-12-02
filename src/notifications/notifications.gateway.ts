@@ -16,6 +16,8 @@ import { NotificationsService } from './notifications.service';
  * - CORS aligné sur CORS_ORIGINS
  * - Rooms par rôle après authentification
  */
+type SocketAuthData = { userId?: string; role?: string; email?: string };
+
 @WebSocketGateway({
   namespace: 'notifications',
   cors: {
@@ -83,7 +85,7 @@ export class NotificationsGateway
 
   sendUserNotification(userId: string, notification: Record<string, unknown>) {
     for (const [, socket] of this.server.of('/notifications').sockets) {
-      if (socket.data.userId === userId) {
+      if ((socket.data as SocketAuthData).userId === userId) {
         socket.emit('notification:user', {
           timestamp: new Date().toISOString(),
           targetUserId: userId,
@@ -104,7 +106,7 @@ export class NotificationsGateway
   }
 
   private extractHandshakeToken(client: Socket): string | undefined {
-    const authToken = client.handshake.auth?.token;
+    const authToken: unknown = client.handshake.auth?.token;
     if (typeof authToken === 'string' && authToken.trim()) {
       return authToken;
     }
@@ -122,9 +124,10 @@ export class NotificationsGateway
     const roleRoom = `role:${user.role}`;
 
     void client.join(roleRoom);
-    client.data.userId = user.sub;
-    client.data.role = user.role;
-    client.data.email = user.email;
+    const data = client.data as SocketAuthData;
+    data.userId = user.sub;
+    data.role = user.role;
+    data.email = user.email;
 
     this.notificationsService.registerClient(client.id, user.sub, user.role);
 

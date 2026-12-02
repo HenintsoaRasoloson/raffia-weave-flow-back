@@ -12,7 +12,7 @@ export class UpsertInvoiceTemplateDto {
 
   @ApiPropertyOptional({
     example: 'Facture {{invoiceNumber}} - {{companyName}}',
-    description: 'Sujet email suggéré lors de l\'envoi de la facture',
+    description: "Sujet email suggéré lors de l'envoi de la facture",
   })
   @IsOptional()
   @IsString()

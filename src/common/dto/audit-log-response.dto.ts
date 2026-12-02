@@ -14,7 +14,8 @@ export class AuditLogUserResponseDto {
   name?: string | null;
 
   @ApiPropertyOptional({
-    description: 'Présent sur les listes entity / admin, absent sur user/:userId',
+    description:
+      'Présent sur les listes entity / admin, absent sur user/:userId',
     enum: [
       'GERANT',
       'RESPONSABLE_GENERAL',
@@ -60,7 +61,10 @@ export class AuditLogResponseDto {
     nullable: true,
     type: 'object',
     additionalProperties: true,
-    example: { before: { status: 'TO_PROCESS' }, after: { status: 'IN_PRODUCTION' } },
+    example: {
+      before: { status: 'TO_PROCESS' },
+      after: { status: 'IN_PRODUCTION' },
+    },
   })
   changes?: object | string | number | boolean | null;
 

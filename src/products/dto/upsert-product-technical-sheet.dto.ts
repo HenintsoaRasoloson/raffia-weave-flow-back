@@ -29,7 +29,7 @@ const TECHNICAL_CATEGORIES = [
 const MATERIAL_UNITS = ['KG', 'M2', 'M', 'PCS', 'BOBBIN'] as const;
 
 export class UpsertProductTechnicalSheetElementDto {
-  @ApiProperty({ example: 1, description: 'Ordre de l\'élément dans la fiche' })
+  @ApiProperty({ example: 1, description: "Ordre de l'élément dans la fiche" })
   @IsInt()
   @Min(1)
   sequence!: number;
@@ -84,7 +84,9 @@ export class UpsertProductTechnicalSheetElementDto {
   @IsBoolean()
   isOptional?: boolean;
 
-  @ApiPropertyOptional({ example: 'Toujours commencer par ce composant en atelier' })
+  @ApiPropertyOptional({
+    example: 'Toujours commencer par ce composant en atelier',
+  })
   @IsOptional()
   @IsString()
   notes?: string;

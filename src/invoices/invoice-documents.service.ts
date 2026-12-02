@@ -5,7 +5,10 @@ import {
 } from '@nestjs/common';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
 import { dirname, join } from 'path';
-import { compressBufferIfNeeded, decompressBufferIfNeeded } from '../ged/compression.util';
+import {
+  compressBufferIfNeeded,
+  decompressBufferIfNeeded,
+} from '../ged/compression.util';
 import { DEFAULT_GED_BUCKET_ARCHIVE } from '../ged/ged.constants';
 import { GedPathsService } from '../ged/ged-paths.service';
 import { MinioService } from '../ged/minio.service';
@@ -169,7 +172,11 @@ export class InvoiceDocumentsService {
     }
 
     let storedBuffer: Buffer;
-    if (document.bucket && document.objectKey && this.minioService.isEnabled()) {
+    if (
+      document.bucket &&
+      document.objectKey &&
+      this.minioService.isEnabled()
+    ) {
       storedBuffer = await this.minioService.getObjectAsBuffer({
         bucket: document.bucket,
         key: document.objectKey,
@@ -208,7 +215,11 @@ export class InvoiceDocumentsService {
     objectKey: string | null;
     storagePath: string | null;
   }) {
-    if (document.bucket && document.objectKey && this.minioService.isEnabled()) {
+    if (
+      document.bucket &&
+      document.objectKey &&
+      this.minioService.isEnabled()
+    ) {
       await this.minioService.removeObject({
         bucket: document.bucket,
         key: document.objectKey,

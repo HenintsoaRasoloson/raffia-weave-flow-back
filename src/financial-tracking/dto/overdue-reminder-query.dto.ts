@@ -1,6 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class OverdueReminderQueryDto {
   @ApiPropertyOptional({ description: 'Filtre client' })
@@ -9,7 +17,8 @@ export class OverdueReminderQueryDto {
   clientId?: string;
 
   @ApiPropertyOptional({
-    description: 'Nombre minimum de jours de retard pour declencher une relance',
+    description:
+      'Nombre minimum de jours de retard pour declencher une relance',
     default: 1,
     minimum: 1,
   })
@@ -30,7 +39,8 @@ export class OverdueReminderQueryDto {
   minOutstandingAmount?: number = 0;
 
   @ApiPropertyOptional({
-    description: 'Date de reference pour calculer le retard. Par defaut: maintenant.',
+    description:
+      'Date de reference pour calculer le retard. Par defaut: maintenant.',
   })
   @IsOptional()
   @IsDateString()

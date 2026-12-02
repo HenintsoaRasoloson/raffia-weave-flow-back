@@ -23,7 +23,7 @@ import {
   RolesAllowed,
 } from '../auth/decorators/roles.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtAccessPayload } from '../auth/auth.types';
+import type { JwtAccessPayload } from '../auth/auth.types';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { ApiPaginatedResponse } from '../common/swagger/api-paginated-response.decorator';
 import { CreateProductionOrderDto } from './dto/create-production-order.dto';
@@ -64,7 +64,9 @@ export class ProductionOrdersController {
     description: 'Matrice de charge atelier',
     type: ProductionPlanningResponseDto,
   })
-  getPlanning(@Query() query: PlanningQueryDto): Promise<ProductionPlanningResponseDto> {
+  getPlanning(
+    @Query() query: PlanningQueryDto,
+  ): Promise<ProductionPlanningResponseDto> {
     return this.productionOrdersService.getPlanning(query);
   }
 
@@ -78,7 +80,10 @@ export class ProductionOrdersController {
   @Post()
   @RolesAllowed(...PRODUCTION_ROLES)
   @ApiOperation({ summary: 'Créer un ordre de fabrication' })
-  @ApiCreatedResponse({ description: 'OF créé', type: ProductionOrderResponseDto })
+  @ApiCreatedResponse({
+    description: 'OF créé',
+    type: ProductionOrderResponseDto,
+  })
   create(
     @Body() dto: CreateProductionOrderDto,
     @CurrentUser() user: JwtAccessPayload,
@@ -89,7 +94,10 @@ export class ProductionOrdersController {
   @Patch(':id')
   @RolesAllowed(...PRODUCTION_ROLES)
   @ApiOperation({ summary: 'Mettre à jour un ordre de fabrication' })
-  @ApiOkResponse({ description: 'OF mis à jour', type: ProductionOrderResponseDto })
+  @ApiOkResponse({
+    description: 'OF mis à jour',
+    type: ProductionOrderResponseDto,
+  })
   update(
     @Param('id') id: string,
     @Body() dto: UpdateProductionOrderDto,
@@ -144,7 +152,7 @@ export class ProductionOrdersController {
   @ApiOperation({
     summary: 'Vérifier la disponibilité des matières premières',
     description:
-      'Compare la nomenclature (BOM) × quantité de l\'OF avec le stock disponible. ' +
+      "Compare la nomenclature (BOM) × quantité de l'OF avec le stock disponible. " +
       'Retourne la liste des composants avec manque éventuel.',
   })
   @ApiOkResponse({ description: 'Résultat du check matières' })
@@ -158,7 +166,7 @@ export class ProductionOrdersController {
     summary: 'Consommer les matières BOM (débit stock)',
     description:
       'Verrouille les composants (FOR UPDATE), vérifie le stock, décrémente, ' +
-      'et marque materialsConsumedAt (idempotent). Passe l\'OF en IN_PROGRESS si PLANNED.',
+      "et marque materialsConsumedAt (idempotent). Passe l'OF en IN_PROGRESS si PLANNED.",
   })
   @ApiOkResponse({
     description: 'Matières consommées',
@@ -174,11 +182,14 @@ export class ProductionOrdersController {
   @Patch(':id/approve-quality')
   @RolesAllowed(...PRODUCTION_ROLES)
   @ApiOperation({
-    summary: 'Valider la conformité qualité d\'un OF terminé',
+    summary: "Valider la conformité qualité d'un OF terminé",
     description:
-      'Marque l\'OF comme conforme après contrôle. Prérequis : statut COMPLETED.',
+      "Marque l'OF comme conforme après contrôle. Prérequis : statut COMPLETED.",
   })
-  @ApiOkResponse({ description: 'OF validé qualité', type: ProductionOrderResponseDto })
+  @ApiOkResponse({
+    description: 'OF validé qualité',
+    type: ProductionOrderResponseDto,
+  })
   approveQuality(
     @Param('id') id: string,
     @CurrentUser() user: JwtAccessPayload,

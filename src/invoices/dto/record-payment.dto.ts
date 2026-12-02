@@ -1,7 +1,20 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
-const PAYMENT_METHODS = ['CASH', 'BANK_TRANSFER', 'CHECK', 'MOBILE_MONEY', 'CARD'] as const;
+const PAYMENT_METHODS = [
+  'CASH',
+  'BANK_TRANSFER',
+  'CHECK',
+  'MOBILE_MONEY',
+  'CARD',
+] as const;
 
 export class RecordPaymentDto {
   @ApiProperty({
@@ -28,7 +41,9 @@ export class RecordPaymentDto {
   @IsDateString()
   paidAt?: string;
 
-  @ApiPropertyOptional({ description: 'Note libre (référence virement, numéro chèque, etc.)' })
+  @ApiPropertyOptional({
+    description: 'Note libre (référence virement, numéro chèque, etc.)',
+  })
   @IsOptional()
   @IsString()
   notes?: string;

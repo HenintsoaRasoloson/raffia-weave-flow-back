@@ -48,10 +48,7 @@ export class UsersController {
   @Post()
   @ApiOperation({ summary: 'Creer un utilisateur' })
   @ApiCreatedResponse({ description: 'Utilisateur cree' })
-  create(
-    @Body() dto: CreateUserDto,
-    @CurrentUser() user: { sub: string },
-  ) {
+  create(@Body() dto: CreateUserDto, @CurrentUser() user: { sub: string }) {
     return this.usersService.create(dto, user.sub);
   }
 

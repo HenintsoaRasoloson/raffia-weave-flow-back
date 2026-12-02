@@ -1,6 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { normalizeEnumParam, trimQueryValue } from '../../common/query/search.util';
+import {
+  normalizeEnumParam,
+  trimQueryValue,
+} from '../../common/query/search.util';
 import {
   IsDateString,
   IsIn,

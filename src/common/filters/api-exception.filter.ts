@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import { Response } from 'express';
+import type { Response } from 'express';
 import {
   REQUEST_ID_HEADER,
   type RequestWithId,
@@ -49,7 +49,11 @@ export class ApiExceptionFilter implements ExceptionFilter {
         path: request.originalUrl ?? request.url,
         error:
           exception instanceof Error
-            ? { name: exception.name, message: exception.message, stack: exception.stack }
+            ? {
+                name: exception.name,
+                message: exception.message,
+                stack: exception.stack,
+              }
             : { message: String(exception) },
       });
     } else if (statusCode >= 500) {

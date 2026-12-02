@@ -6,13 +6,16 @@ export * from '../../src/generated/prisma/enums';
 export * as $Enums from '../../src/generated/prisma/enums';
 
 type SqlValue = string | number | boolean | null | SqlFragment;
-type SqlFragment = { strings: TemplateStringsArray | string[]; values: SqlValue[] };
+type SqlFragment = {
+  strings: TemplateStringsArray | string[];
+  values: SqlValue[];
+};
 
 function createSql(
   strings: TemplateStringsArray | string[],
   ...values: SqlValue[]
 ): SqlFragment {
-  return { strings: strings as TemplateStringsArray, values };
+  return { strings: strings, values };
 }
 
 export const Prisma = {

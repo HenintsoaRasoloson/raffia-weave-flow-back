@@ -24,7 +24,10 @@ describe('InvoicePaymentsService', () => {
     const service = new InvoicePaymentsService(
       prisma,
       { log: jest.fn() } as unknown as AuditService,
-      { notifyRole: jest.fn(), notifyRoles: jest.fn() } as unknown as NotificationsService,
+      {
+        notifyRole: jest.fn(),
+        notifyRoles: jest.fn(),
+      } as unknown as NotificationsService,
     );
 
     await expect(service.markPaid('inv-1')).rejects.toBeInstanceOf(
@@ -123,7 +126,10 @@ describe('InvoicePaymentsService', () => {
     const service = new InvoicePaymentsService(
       prisma,
       { log: jest.fn() } as unknown as AuditService,
-      { notifyRole: jest.fn(), notifyRoles: jest.fn() } as unknown as NotificationsService,
+      {
+        notifyRole: jest.fn(),
+        notifyRoles: jest.fn(),
+      } as unknown as NotificationsService,
     );
 
     await expect(
@@ -140,7 +146,10 @@ describe('InvoicePaymentsService', () => {
     const service = new InvoicePaymentsService(
       prisma,
       { log: jest.fn() } as unknown as AuditService,
-      { notifyRole: jest.fn(), notifyRoles: jest.fn() } as unknown as NotificationsService,
+      {
+        notifyRole: jest.fn(),
+        notifyRoles: jest.fn(),
+      } as unknown as NotificationsService,
     );
 
     await expect(service.markPaid('missing')).rejects.toBeInstanceOf(

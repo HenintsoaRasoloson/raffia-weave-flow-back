@@ -1,10 +1,19 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsInt, IsNumber, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsDateString,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class BudgetAlertQueryDto {
   @ApiPropertyOptional({
-    description: 'Debut de periode a analyser. Par defaut: debut du mois courant.',
+    description:
+      'Debut de periode a analyser. Par defaut: debut du mois courant.',
   })
   @IsOptional()
   @IsDateString()
@@ -23,7 +32,8 @@ export class BudgetAlertQueryDto {
   ledgerCategoryId?: string;
 
   @ApiPropertyOptional({
-    description: 'Depassement minimal en pourcentage pour declencher une alerte',
+    description:
+      'Depassement minimal en pourcentage pour declencher une alerte',
     default: 0,
   })
   @IsOptional()

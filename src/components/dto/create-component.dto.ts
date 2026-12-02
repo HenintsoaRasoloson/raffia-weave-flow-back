@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 const MATERIAL_UNITS = ['KG', 'M2', 'M', 'PCS', 'BOBBIN'] as const;
-const COMPONENT_ORIGINS = ['PURCHASED', 'MANUFACTURED'] as const;
+export const COMPONENT_ORIGINS = ['PURCHASED', 'MANUFACTURED'] as const;
 
 export class CreateComponentDto {
   @ApiProperty()

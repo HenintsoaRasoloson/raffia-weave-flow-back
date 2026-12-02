@@ -1,3 +1,4 @@
+import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDateString,
@@ -47,11 +48,11 @@ export class CreateLedgerEntryDto {
     description: 'Devise',
     example: 'MGA',
     default: 'MGA',
-    enum: ['MGA', 'EUR'],
+    enum: SUPPORTED_CURRENCIES,
   })
   @IsOptional()
   @IsString()
-  @IsIn(['MGA', 'EUR'])
+  @IsIn([...SUPPORTED_CURRENCIES])
   currency?: string;
 
   @ApiPropertyOptional({ description: 'Client rattache a l ecriture' })
@@ -79,13 +80,16 @@ export class CreateLedgerEntryDto {
   @IsString()
   purchaseOrderId?: string;
 
-  @ApiPropertyOptional({ description: 'Categorie structurante de suivi financier' })
+  @ApiPropertyOptional({
+    description: 'Categorie structurante de suivi financier',
+  })
   @IsOptional()
   @IsString()
   ledgerCategoryId?: string;
 
   @ApiPropertyOptional({
-    description: 'Note libre: reference virement, categorie interne, commentaire',
+    description:
+      'Note libre: reference virement, categorie interne, commentaire',
   })
   @IsOptional()
   @IsString()

@@ -23,3 +23,7 @@ export type AuthSession = {
   tokenType: 'Bearer';
   expiresIn: string;
 };
+
+export type AuthenticatedRequest = {
+  user?: JwtAccessPayload;
+};

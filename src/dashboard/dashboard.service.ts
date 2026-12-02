@@ -34,8 +34,16 @@ interface PlanningCalendarQuery {
   types?: string;
 }
 
-const PRODUCTION_ACTIVE_STATUSES = ['PLANNED', 'PREPARATION', 'IN_PROGRESS'] as const;
-const DELIVERY_PENDING_STATUSES = ['PLANNED', 'PREPARING', 'IN_TRANSIT'] as const;
+const PRODUCTION_ACTIVE_STATUSES = [
+  'PLANNED',
+  'PREPARATION',
+  'IN_PROGRESS',
+] as const;
+const DELIVERY_PENDING_STATUSES = [
+  'PLANNED',
+  'PREPARING',
+  'IN_TRANSIT',
+] as const;
 const INVOICE_OPEN_STATUSES = [
   'DRAFT',
   'ISSUED',
@@ -129,38 +137,47 @@ export class DashboardService {
 
     const periodEnd = new Date();
 
-    const [orders, previousOrders, inProgressOrders, previousInProgress, overview, previousOverview] =
-      await Promise.all([
-        this.prisma.salesOrder.findMany({
-          where: { createdAt: { gte: since } },
-          select: { totalTtc: true },
-        }),
-        this.prisma.salesOrder.findMany({
-          where: {
-            createdAt: { gte: previousSince, lt: since },
-          },
-          select: { totalTtc: true },
-        }),
-        this.prisma.salesOrder.count({
-          where: { status: { in: [...SALES_ORDER_IN_PROGRESS_STATUSES] } },
-        }),
-        this.prisma.salesOrder.count({
-          where: {
-            status: { in: [...SALES_ORDER_IN_PROGRESS_STATUSES] },
-            createdAt: { lt: since },
-          },
-        }),
-        this.financialTrackingService.getOverview({
-          dateFrom: since.toISOString(),
-          dateTo: periodEnd.toISOString(),
-        }),
-        this.financialTrackingService.getOverview({
-          dateFrom: previousSince.toISOString(),
-          dateTo: since.toISOString(),
-        }),
-      ]);
+    const [
+      orders,
+      previousOrders,
+      inProgressOrders,
+      previousInProgress,
+      overview,
+      previousOverview,
+    ] = await Promise.all([
+      this.prisma.salesOrder.findMany({
+        where: { createdAt: { gte: since } },
+        select: { totalTtc: true },
+      }),
+      this.prisma.salesOrder.findMany({
+        where: {
+          createdAt: { gte: previousSince, lt: since },
+        },
+        select: { totalTtc: true },
+      }),
+      this.prisma.salesOrder.count({
+        where: { status: { in: [...SALES_ORDER_IN_PROGRESS_STATUSES] } },
+      }),
+      this.prisma.salesOrder.count({
+        where: {
+          status: { in: [...SALES_ORDER_IN_PROGRESS_STATUSES] },
+          createdAt: { lt: since },
+        },
+      }),
+      this.financialTrackingService.getOverview({
+        dateFrom: since.toISOString(),
+        dateTo: periodEnd.toISOString(),
+      }),
+      this.financialTrackingService.getOverview({
+        dateFrom: previousSince.toISOString(),
+        dateTo: since.toISOString(),
+      }),
+    ]);
 
-    const currentCA = orders.reduce((sum, order) => sum + Number(order.totalTtc ?? 0), 0);
+    const currentCA = orders.reduce(
+      (sum, order) => sum + Number(order.totalTtc ?? 0),
+      0,
+    );
     const previousCA = previousOrders.reduce(
       (sum, order) => sum + Number(order.totalTtc ?? 0),
       0,
@@ -175,9 +192,8 @@ export class DashboardService {
     const currency = await this.getCompanyCurrency();
     const treasury = overview.treasury.trackedBalance;
     const previousTreasury = previousOverview.treasury.trackedBalance;
-    const treasuryDelta = signedDelta(
-      treasury - previousTreasury,
-      (value) => formatSignedMoneyLabel(value, currency),
+    const treasuryDelta = signedDelta(treasury - previousTreasury, (value) =>
+      formatSignedMoneyLabel(value, currency),
     );
 
     const kpis: KpiDto[] = [
@@ -217,15 +233,33 @@ export class DashboardService {
   async getRevenueChart(months: number = 8): Promise<RevenueSeries[]> {
     const data: RevenueSeries[] = [];
     const monthNames = [
-      'Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin',
-      'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc',
+      'Jan',
+      'Fév',
+      'Mar',
+      'Avr',
+      'Mai',
+      'Juin',
+      'Juil',
+      'Août',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Déc',
     ];
 
     for (let i = months - 1; i >= 0; i--) {
       const date = new Date();
       date.setMonth(date.getMonth() - i);
       const monthStart = new Date(date.getFullYear(), date.getMonth(), 1);
-      const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999);
+      const monthEnd = new Date(
+        date.getFullYear(),
+        date.getMonth() + 1,
+        0,
+        23,
+        59,
+        59,
+        999,
+      );
 
       const orders = await this.prisma.salesOrder.findMany({
         where: {
@@ -273,10 +307,16 @@ export class DashboardService {
       status: PRODUCTION_STATUS_LABELS[String(order.status)] ?? 'En cours',
       progress: order.progress,
       start: order.startDate
-        ? order.startDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        ? order.startDate.toLocaleDateString('fr-FR', {
+            day: 'numeric',
+            month: 'short',
+          })
         : '-',
       end: order.endDate
-        ? order.endDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+        ? order.endDate.toLocaleDateString('fr-FR', {
+            day: 'numeric',
+            month: 'short',
+          })
         : '-',
     }));
   }
@@ -301,7 +341,8 @@ export class DashboardService {
         Number(order.totalTtc ?? 0),
         order.currency ?? currency,
       ),
-      status: SALES_ORDER_STATUS_LABELS[String(order.status)] ?? String(order.status),
+      status:
+        SALES_ORDER_STATUS_LABELS[String(order.status)] ?? String(order.status),
     }));
   }
 
@@ -349,7 +390,11 @@ export class DashboardService {
       });
     }
 
-    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const monthStart = new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      1,
+    );
     const monthOrders = await this.prisma.salesOrder.findMany({
       where: { orderDate: { gte: monthStart } },
       select: { totalTtc: true },
@@ -376,7 +421,9 @@ export class DashboardService {
   }
 
   async getWorkshopQueue(): Promise<WorkshopQueueDto> {
-    const cached = await this.cache.get<WorkshopQueueDto>(CACHE_KEYS.dashboardQueue);
+    const cached = await this.cache.get<WorkshopQueueDto>(
+      CACHE_KEYS.dashboardQueue,
+    );
     if (cached) {
       return cached;
     }
@@ -640,23 +687,28 @@ export class DashboardService {
       overdueCount: toProduceOverdue + toDeliverOverdue + toCollectOverdue,
     };
 
-    await this.cache.set(CACHE_KEYS.dashboardQueue, queue, CACHE_TTL_MS.dashboard);
+    await this.cache.set(
+      CACHE_KEYS.dashboardQueue,
+      queue,
+      CACHE_TTL_MS.dashboard,
+    );
     return queue;
   }
 
   async getQuickStats(): Promise<QuickStat[]> {
-    const [catalogCount, deliveryCount, invoiceCount, shareCount] = await Promise.all([
-      this.prisma.product.count(),
-      this.prisma.delivery.count({
-        where: { status: { in: [...DELIVERY_PENDING_STATUSES] } },
-      }),
-      this.prisma.invoice.count({
-        where: { status: { in: [...INVOICE_PENDING_STATUSES] } },
-      }),
-      this.prisma.catalogShare.count({
-        where: { status: 'ACTIVE', expiresAt: { gt: new Date() } },
-      }),
-    ]);
+    const [catalogCount, deliveryCount, invoiceCount, shareCount] =
+      await Promise.all([
+        this.prisma.product.count(),
+        this.prisma.delivery.count({
+          where: { status: { in: [...DELIVERY_PENDING_STATUSES] } },
+        }),
+        this.prisma.invoice.count({
+          where: { status: { in: [...INVOICE_PENDING_STATUSES] } },
+        }),
+        this.prisma.catalogShare.count({
+          where: { status: 'ACTIVE', expiresAt: { gt: new Date() } },
+        }),
+      ]);
 
     return [
       {
@@ -686,17 +738,30 @@ export class DashboardService {
     ];
   }
 
-  async getPlanningCalendar(query: PlanningCalendarQuery = {}): Promise<PlanningCalendarResponse> {
+  async getPlanningCalendar(
+    query: PlanningCalendarQuery = {},
+  ): Promise<PlanningCalendarResponse> {
     const { from, to } = this.resolvePlanningRange(query.from, query.to);
     const types = this.resolvePlanningTypes(query.types);
 
-    const [productionEvents, deliveryEvents, purchaseEvents] = await Promise.all([
-      types.has('PRODUCTION') ? this.loadProductionCalendarEvents(from, to) : Promise.resolve([]),
-      types.has('DELIVERY') ? this.loadDeliveryCalendarEvents(from, to) : Promise.resolve([]),
-      types.has('PURCHASE') ? this.loadPurchaseCalendarEvents(from, to) : Promise.resolve([]),
-    ]);
+    const [productionEvents, deliveryEvents, purchaseEvents] =
+      await Promise.all([
+        types.has('PRODUCTION')
+          ? this.loadProductionCalendarEvents(from, to)
+          : Promise.resolve([]),
+        types.has('DELIVERY')
+          ? this.loadDeliveryCalendarEvents(from, to)
+          : Promise.resolve([]),
+        types.has('PURCHASE')
+          ? this.loadPurchaseCalendarEvents(from, to)
+          : Promise.resolve([]),
+      ]);
 
-    const events = [...productionEvents, ...deliveryEvents, ...purchaseEvents].sort((a, b) => {
+    const events = [
+      ...productionEvents,
+      ...deliveryEvents,
+      ...purchaseEvents,
+    ].sort((a, b) => {
       return new Date(a.date).getTime() - new Date(b.date).getTime();
     });
 
@@ -710,7 +775,11 @@ export class DashboardService {
 
   private resolvePlanningRange(fromRaw?: string, toRaw?: string) {
     const today = new Date();
-    const defaultFrom = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 15);
+    const defaultFrom = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate() - 15,
+    );
     const defaultTo = new Date(
       today.getFullYear(),
       today.getMonth(),
@@ -740,7 +809,9 @@ export class DashboardService {
       .split(',')
       .map((part) => part.trim().toUpperCase())
       .filter((part): part is PlanningEventType => {
-        return part === 'PRODUCTION' || part === 'DELIVERY' || part === 'PURCHASE';
+        return (
+          part === 'PRODUCTION' || part === 'DELIVERY' || part === 'PURCHASE'
+        );
       });
 
     if (parsed.length === 0) {

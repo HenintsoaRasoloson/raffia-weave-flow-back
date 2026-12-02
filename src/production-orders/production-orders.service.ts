@@ -1,12 +1,16 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client';
 import {
-  ProductionStage,
-  ProductionStatus,
-} from '../generated/prisma/client';
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client';
+import { ProductionStage, ProductionStatus } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
-import { dateFieldWhere, optionalEquals } from '../common/query/date-range.util';
+import {
+  dateFieldWhere,
+  optionalEquals,
+} from '../common/query/date-range.util';
 import { buildFrenchTextSearchOr } from '../common/query/search.util';
 import { resolveOrderBy } from '../common/query/sort.util';
 import { PrismaService } from '../prisma/prisma.service';
@@ -21,9 +25,7 @@ import { PlanningQueryDto } from './dto/planning-query.dto';
 import { ProductionPlanningResponseDto } from './dto/production-planning-response.dto';
 import { UpdateProductionProgressDto } from './dto/update-production-progress.dto';
 import { UpdateProductionOrderDto } from './dto/update-production-order.dto';
-import {
-  UpsertProductionStagesDto,
-} from './dto/upsert-production-stages.dto';
+import { UpsertProductionStagesDto } from './dto/upsert-production-stages.dto';
 
 const PRODUCTION_ORDER_PREFIX = 'OF';
 const PRODUCTION_ORDER_SORT_FIELDS = [
@@ -53,7 +55,7 @@ const PRODUCTION_STAGE_LABELS: Record<ProductionStage, string> = {
 };
 
 const QUALITY_BLOCK_REASON =
-  "Qualité OK impossible : renseignez les 6 postes atelier (progression > 0) ou terminez le contrôle qualité à 100 %.";
+  'Qualité OK impossible : renseignez les 6 postes atelier (progression > 0) ou terminez le contrôle qualité à 100 %.';
 
 export function canApproveQualityFromStages(
   stages: Array<{ stage: ProductionStage | string; progress: number | null }>,
@@ -64,7 +66,9 @@ export function canApproveQualityFromStages(
   if ((byStage.get(ProductionStage.QUALITY_CONTROL) ?? 0) >= 100) {
     return true;
   }
-  return PRODUCTION_STAGES_ORDERED.every((stage) => (byStage.get(stage) ?? 0) > 0);
+  return PRODUCTION_STAGES_ORDERED.every(
+    (stage) => (byStage.get(stage) ?? 0) > 0,
+  );
 }
 
 @Injectable()
@@ -83,7 +87,9 @@ export class ProductionOrdersService {
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['orderNumber'],
-      relations: [{ table: 'Product', columns: ['name'], foreignKey: 'productId' }],
+      relations: [
+        { table: 'Product', columns: ['name'], foreignKey: 'productId' },
+      ],
     });
     const where: Prisma.ProductionOrderWhereInput = {
       ...enumWhere('status', query.status, ProductionStatus),
@@ -98,7 +104,11 @@ export class ProductionOrdersService {
         tx.productionOrder.findMany({
           where,
           include: { product: true, variant: true, salesOrder: true },
-          orderBy: resolveOrderBy(query, PRODUCTION_ORDER_SORT_FIELDS, 'createdAt'),
+          orderBy: resolveOrderBy(
+            query,
+            PRODUCTION_ORDER_SORT_FIELDS,
+            'createdAt',
+          ),
           skip: (page - 1) * pageSize,
           take: pageSize,
         }),
@@ -136,7 +146,8 @@ export class ProductionOrdersService {
 
         linkedOrderLevel = salesOrder.referenceLevel;
         if (linkedOrderLevel === null) {
-          linkedOrderLevel = await this.documentReferenceService.allocateNextReferenceLevel(tx);
+          linkedOrderLevel =
+            await this.documentReferenceService.allocateNextReferenceLevel(tx);
           await tx.salesOrder.update({
             where: { id: salesOrder.id },
             data: { referenceLevel: linkedOrderLevel },
@@ -161,7 +172,8 @@ export class ProductionOrdersService {
         referenceLevel = parsed.level;
       } else {
         referenceLevel =
-          linkedOrderLevel ?? (await this.documentReferenceService.allocateNextReferenceLevel(tx));
+          linkedOrderLevel ??
+          (await this.documentReferenceService.allocateNextReferenceLevel(tx));
         orderNumber = this.documentReferenceService.buildReferenceNumber(
           PRODUCTION_ORDER_PREFIX,
           referenceLevel,
@@ -203,7 +215,12 @@ export class ProductionOrdersService {
 
       return tx.productionOrder.findUniqueOrThrow({
         where: { id: created.id },
-        include: { stages: true, product: true, variant: true, salesOrder: true },
+        include: {
+          stages: true,
+          product: true,
+          variant: true,
+          salesOrder: true,
+        },
       });
     });
 
@@ -260,7 +277,9 @@ export class ProductionOrdersService {
       const data: Prisma.ProductionOrderUpdateInput = {
         ...(dto.productId !== undefined ? { productId: dto.productId } : {}),
         ...(dto.variantId !== undefined ? { variantId: dto.variantId } : {}),
-        ...(dto.salesOrderId !== undefined ? { salesOrderId: dto.salesOrderId } : {}),
+        ...(dto.salesOrderId !== undefined
+          ? { salesOrderId: dto.salesOrderId }
+          : {}),
         ...(dto.salesOrderItemId !== undefined
           ? { salesOrderItemId: dto.salesOrderItemId }
           : {}),
@@ -324,7 +343,11 @@ export class ProductionOrdersService {
     return updated.product;
   }
 
-  async updateProgress(id: string, dto: UpdateProductionProgressDto, userId?: string) {
+  async updateProgress(
+    id: string,
+    dto: UpdateProductionProgressDto,
+    userId?: string,
+  ) {
     const existing = await this.prisma.productionOrder.findUnique({
       where: { id },
       select: { status: true, progress: true },
@@ -344,9 +367,7 @@ export class ProductionOrdersService {
 
     const clamped = Math.max(0, Math.min(100, dto.progress));
     if (clamped < existing.progress) {
-      throw new BadRequestException(
-        'La progression ne peut pas diminuer',
-      );
+      throw new BadRequestException('La progression ne peut pas diminuer');
     }
 
     const nextStatus =
@@ -564,7 +585,9 @@ export class ProductionOrdersService {
     return updated;
   }
 
-  async getPlanning(query: PlanningQueryDto): Promise<ProductionPlanningResponseDto> {
+  async getPlanning(
+    query: PlanningQueryDto,
+  ): Promise<ProductionPlanningResponseDto> {
     const { from, to } = this.resolvePlanningRange(query.from, query.to);
     const days = this.enumerateDays(from, to);
 
@@ -575,10 +598,7 @@ export class ProductionOrdersService {
         productionOrder: {
           status: { not: ProductionStatus.CANCELLED },
         },
-        AND: [
-          { plannedStart: { lte: to } },
-          { plannedEnd: { gte: from } },
-        ],
+        AND: [{ plannedStart: { lte: to } }, { plannedEnd: { gte: from } }],
       },
       select: {
         stage: true,
@@ -616,7 +636,10 @@ export class ProductionOrdersService {
         if (!dayStart || !dayEnd) {
           continue;
         }
-        if (plannedStart.getTime() <= dayEnd.getTime() && plannedEnd.getTime() >= dayStart.getTime()) {
+        if (
+          plannedStart.getTime() <= dayEnd.getTime() &&
+          plannedEnd.getTime() >= dayStart.getTime()
+        ) {
           row[i] = (row[i] ?? 0) + 1;
         }
       }
@@ -629,12 +652,18 @@ export class ProductionOrdersService {
       rows: PRODUCTION_STAGES_ORDERED.map((stage) => ({
         stage,
         label: PRODUCTION_STAGE_LABELS[stage],
-        load: loadByStage.get(stage) ?? Array.from({ length: days.length }, () => 0),
+        load:
+          loadByStage.get(stage) ??
+          Array.from({ length: days.length }, () => 0),
       })),
     };
   }
 
-  async upsertStages(id: string, dto: UpsertProductionStagesDto, userId?: string) {
+  async upsertStages(
+    id: string,
+    dto: UpsertProductionStagesDto,
+    userId?: string,
+  ) {
     const order = await this.prisma.productionOrder.findUnique({
       where: { id },
       select: { id: true, referenceLevel: true },
@@ -650,9 +679,17 @@ export class ProductionOrdersService {
       }
       seen.add(item.stage);
 
-      const plannedStart = item.plannedStart ? new Date(item.plannedStart) : undefined;
-      const plannedEnd = item.plannedEnd ? new Date(item.plannedEnd) : undefined;
-      if (plannedStart && plannedEnd && plannedStart.getTime() > plannedEnd.getTime()) {
+      const plannedStart = item.plannedStart
+        ? new Date(item.plannedStart)
+        : undefined;
+      const plannedEnd = item.plannedEnd
+        ? new Date(item.plannedEnd)
+        : undefined;
+      if (
+        plannedStart &&
+        plannedEnd &&
+        plannedStart.getTime() > plannedEnd.getTime()
+      ) {
         throw new BadRequestException(
           `Plage invalide pour ${item.stage}: plannedStart > plannedEnd`,
         );
@@ -661,7 +698,7 @@ export class ProductionOrdersService {
 
     await this.prisma.$transaction(async (tx) => {
       for (const item of dto.stages) {
-        const stage = item.stage as ProductionStage;
+        const stage = item.stage;
         await tx.productionStep.upsert({
           where: {
             productionOrderId_stage: {
@@ -673,21 +710,37 @@ export class ProductionOrdersService {
             productionOrderId: id,
             referenceLevel: order.referenceLevel ?? undefined,
             stage,
-            plannedStart: item.plannedStart ? new Date(item.plannedStart) : undefined,
+            plannedStart: item.plannedStart
+              ? new Date(item.plannedStart)
+              : undefined,
             plannedEnd: item.plannedEnd ? new Date(item.plannedEnd) : undefined,
-            actualStart: item.actualStart ? new Date(item.actualStart) : undefined,
+            actualStart: item.actualStart
+              ? new Date(item.actualStart)
+              : undefined,
             actualEnd: item.actualEnd ? new Date(item.actualEnd) : undefined,
             progress: item.progress ?? 0,
           },
           update: {
             ...(item.plannedStart !== undefined
-              ? { plannedStart: item.plannedStart ? new Date(item.plannedStart) : null }
+              ? {
+                  plannedStart: item.plannedStart
+                    ? new Date(item.plannedStart)
+                    : null,
+                }
               : {}),
             ...(item.plannedEnd !== undefined
-              ? { plannedEnd: item.plannedEnd ? new Date(item.plannedEnd) : null }
+              ? {
+                  plannedEnd: item.plannedEnd
+                    ? new Date(item.plannedEnd)
+                    : null,
+                }
               : {}),
             ...(item.actualStart !== undefined
-              ? { actualStart: item.actualStart ? new Date(item.actualStart) : null }
+              ? {
+                  actualStart: item.actualStart
+                    ? new Date(item.actualStart)
+                    : null,
+                }
               : {}),
             ...(item.actualEnd !== undefined
               ? { actualEnd: item.actualEnd ? new Date(item.actualEnd) : null }
@@ -708,10 +761,7 @@ export class ProductionOrdersService {
         userId,
         details: 'Etapes atelier mises a jour',
         changes: Object.fromEntries(
-          dto.stages.map((item) => [
-            item.stage,
-            { after: item.progress ?? 0 },
-          ]),
+          dto.stages.map((item) => [item.stage, { after: item.progress ?? 0 }]),
         ),
       });
     }
@@ -733,7 +783,7 @@ export class ProductionOrdersService {
     }
     if (order.status !== ProductionStatus.COMPLETED) {
       throw new BadRequestException(
-        'La validation qualité n\'est possible que sur un OF terminé (COMPLETED)',
+        "La validation qualité n'est possible que sur un OF terminé (COMPLETED)",
       );
     }
     if (order.qualityApproved) {
@@ -771,13 +821,14 @@ export class ProductionOrdersService {
     });
 
     // Notifier aussi le gérant
-    await this.notificationsService.notifyRole('GERANT', {
-      type: 'production_completed',
-      title: '🎉 Production terminée et validée',
-      message: `OF #${updated.orderNumber}`,
-      data: { productionOrderId: id },
-      actionUrl: `/production-orders/${id}`,
-    })
+    await this.notificationsService
+      .notifyRole('GERANT', {
+        type: 'production_completed',
+        title: '🎉 Production terminée et validée',
+        message: `OF #${updated.orderNumber}`,
+        data: { productionOrderId: id },
+        actionUrl: `/production-orders/${id}`,
+      })
       .catch((err) => console.error('Notification error:', err));
 
     return updated;
@@ -805,7 +856,10 @@ export class ProductionOrdersService {
     });
   }
 
-  private resolvePlanningRange(fromRaw?: string, toRaw?: string): {
+  private resolvePlanningRange(
+    fromRaw?: string,
+    toRaw?: string,
+  ): {
     from: Date;
     to: Date;
   } {
