@@ -28,3 +28,9 @@ Thumbs.db
 
 #graphify
 /graphify-out/
+# Fichiers uploadés en local (GED)
+/uploads/
+
+# Cache et rapports
+.eslintcache
+*.tsbuildinfo
