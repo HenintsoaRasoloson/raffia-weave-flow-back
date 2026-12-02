@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -124,6 +125,16 @@ export class DeliveriesService {
         deliveryNumber = this.documentReferenceService.buildReferenceNumber(
           DELIVERY_PREFIX,
           referenceLevel,
+        );
+      }
+
+      const duplicate = await tx.delivery.findUnique({
+        where: { deliveryNumber },
+        select: { id: true },
+      });
+      if (duplicate) {
+        throw new ConflictException(
+          `Une livraison ${deliveryNumber} existe deja pour cette commande.`,
         );
       }
 

@@ -106,6 +106,20 @@ export class SalesOrdersService {
     });
   }
 
+  async countByStatus(): Promise<{ counts: Record<string, number> }> {
+    const groups = await this.prisma.salesOrder.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    });
+    const counts = Object.fromEntries(
+      Object.values(SalesOrderStatus).map((status) => [status, 0]),
+    ) as Record<string, number>;
+    for (const group of groups) {
+      counts[group.status] = group._count._all;
+    }
+    return { counts };
+  }
+
   async findOne(id: string) {
     const order = await this.prisma.salesOrder.findUnique({
       where: { id },

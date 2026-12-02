@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { DocumentReferenceService } from '../common/document-reference/document-reference.service';
 import type { NotificationsService } from '../notifications/notifications.service';
 import type { PrismaService } from '../prisma/prisma.service';
@@ -72,5 +72,37 @@ describe('DeliveriesService quality gate', () => {
     await expect(service.markDelivered('d1')).resolves.toMatchObject({
       status: 'DELIVERED',
     });
+  });
+
+  it('rejects a second delivery for the same order with a conflict', async () => {
+    const tx = {
+      salesOrder: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ id: 'so1', referenceLevel: 7 }),
+      },
+      delivery: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'existing' }),
+        create: jest.fn(),
+      },
+    };
+    const prisma = {
+      $transaction: jest.fn((callback: (client: typeof tx) => unknown) =>
+        callback(tx),
+      ),
+    } as unknown as PrismaService;
+    const service = new DeliveriesService(
+      prisma,
+      {} as unknown as NotificationsService,
+      {
+        buildReferenceNumber: jest.fn().mockReturnValue('LIV/000007'),
+      } as unknown as DocumentReferenceService,
+      {} as unknown as SalesOrdersService,
+    );
+
+    await expect(
+      service.create({ salesOrderId: 'so1', clientId: 'c1' }),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.delivery.create).not.toHaveBeenCalled();
   });
 });

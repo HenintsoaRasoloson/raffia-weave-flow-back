@@ -33,6 +33,7 @@ import { ListQueryDto } from '../common/dto/list-query.dto';
 import { ApiPaginatedResponse } from '../common/swagger/api-paginated-response.decorator';
 import { CreateSalesOrderDto } from './dto/create-sales-order.dto';
 import { SalesOrderResponseDto } from './dto/sales-order-response.dto';
+import { SalesOrderStatusCountsDto } from './dto/sales-order-status-counts.dto';
 import { UploadBatDocumentDto } from './dto/upload-bat-document.dto';
 import { UpdateSalesOrderDto } from './dto/update-sales-order.dto';
 import { UpdateSalesOrderStatusDto } from './dto/update-sales-order-status.dto';
@@ -50,6 +51,16 @@ export class SalesOrdersController {
   @ApiPaginatedResponse(SalesOrderResponseDto, 'Liste paginee des commandes')
   findAll(@Query() query: ListQueryDto) {
     return this.salesOrdersService.findAll(query);
+  }
+
+  @Get('status-counts')
+  @ApiOperation({ summary: 'Compter les commandes par statut' })
+  @ApiOkResponse({
+    description: 'Nombre de commandes pour chaque statut',
+    type: SalesOrderStatusCountsDto,
+  })
+  countByStatus() {
+    return this.salesOrdersService.countByStatus();
   }
 
   @Get(':id')
