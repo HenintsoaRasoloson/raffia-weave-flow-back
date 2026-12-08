@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { CacheModule as NestCacheModule } from '@nestjs/cache-manager';
-import { createKeyv } from '@keyv/redis';
+import { createRedisCacheStore } from './redis-cache.store';
 
 const logger = new Logger('AppCacheModule');
 
@@ -13,10 +13,7 @@ export const AppCacheModule = NestCacheModule.registerAsync({
       return { ttl: 30_000 };
     }
 
-    const store = createKeyv(redisUrl, {
-      namespace: 'raffia-weave',
-      throwOnConnectError: false,
-    });
+    const store = createRedisCacheStore(redisUrl);
     store.on('error', (error: unknown) => {
       logger.error({
         msg: 'Redis cache store error',
