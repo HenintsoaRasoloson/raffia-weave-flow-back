@@ -1,9 +1,13 @@
 import { DashboardPlanningService } from './dashboard-planning.service';
 import { DashboardWorkshopQueueService } from './dashboard-workshop-queue.service';
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { DashboardService } from './dashboard.service';
 import { DashboardDto, PlanningCalendarResponse } from './dto/dashboard.dto';
 
+@UseGuards(JwtAuthGuard)
+@ApiBearerAuth()
 @Controller('dashboard')
 export class DashboardController {
   constructor(
