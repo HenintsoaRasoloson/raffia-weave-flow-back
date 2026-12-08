@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import {
   ConflictException,
   Injectable,
@@ -26,8 +27,7 @@ export class UsersService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textWhere = await buildFrenchTableTextWhere(
       this.prisma,
       'User',
@@ -45,8 +45,8 @@ export class UsersService {
         tx.user.findMany({
           where,
           orderBy: resolveOrderBy(query, USER_SORT_FIELDS, 'createdAt'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
           select: {
             id: true,
             email: true,

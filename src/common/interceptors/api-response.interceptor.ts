@@ -33,7 +33,6 @@ export class ApiResponseInterceptor<T> implements NestInterceptor<
 
     return next.handle().pipe(
       map((data) => {
-        // Binary downloads must stay raw (Content-Type image/*, PDF, etc.).
         if (data instanceof StreamableFile) {
           return data;
         }

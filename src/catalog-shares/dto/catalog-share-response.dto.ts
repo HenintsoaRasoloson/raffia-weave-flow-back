@@ -1,3 +1,4 @@
+import { CatalogShareStatus } from '../../generated/prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
 import { CatalogShareProductResponseDto } from './catalog-share-product-response.dto';
 
@@ -15,7 +16,7 @@ export class CatalogShareResponseDto {
   clientId: string | null;
 
   @ApiProperty({
-    enum: ['ACTIVE', 'EXPIRED', 'REVOKED'],
+    enum: CatalogShareStatus,
   })
   status: string;
 

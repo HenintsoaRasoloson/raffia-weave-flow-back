@@ -1,4 +1,9 @@
 import {
+  DEFAULT_TAX_RATE,
+  PERCENT_DIVISOR,
+} from '../common/domain/tax.constants';
+import { resolvePagination } from '../common/query/pagination.util';
+import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -63,8 +68,7 @@ export class SalesOrdersService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['orderNumber'],
@@ -96,8 +100,8 @@ export class SalesOrdersService {
             deliveries: true,
           },
           orderBy: resolveOrderBy(query, SALES_ORDER_SORT_FIELDS, 'orderDate'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.salesOrder.count({ where }),
       ]);
@@ -313,7 +317,7 @@ export class SalesOrdersService {
   }
 
   async create(dto: CreateSalesOrderDto, userId?: string) {
-    const taxRate = dto.taxRate ?? 20;
+    const taxRate = dto.taxRate ?? DEFAULT_TAX_RATE;
     const items = dto.items ?? [];
 
     const client = await this.prisma.client.findUnique({
@@ -350,7 +354,7 @@ export class SalesOrdersService {
         (sum, item) => sum + item.quantity * item.unitPriceHt,
         0,
       );
-      const totalTtc = totalHt * (1 + taxRate / 100);
+      const totalTtc = totalHt * (1 + taxRate / PERCENT_DIVISOR);
 
       let referenceLevel: number;
       let orderNumber: string;
@@ -429,7 +433,6 @@ export class SalesOrdersService {
       });
     }
 
-    // Notifier les rôles concernés (dont le financier pour créer la proforma)
     await this.notificationsService.notifyRoles(
       ['GERANT', 'RESPONSABLE_GENERAL', 'RESPONSABLE_FINANCIER_STOCKS'],
       {
@@ -570,7 +573,6 @@ export class SalesOrdersService {
       );
     }
 
-    // Bloquer le lancement en production si le BAT est requis mais pas encore approuvé
     if (next === 'IN_PRODUCTION' && order.batRequired && !order.batApprovedAt) {
       throw new BadRequestException(
         'Le BAT (Bon à Tirer) doit être approuvé par le client avant de lancer la production.',
@@ -761,7 +763,6 @@ export class SalesOrdersService {
       return { ...item, unitPriceHt: catalogPrice };
     }
 
-    // B2B: accord variante obligatoire, sinon prix manuel requis
     if (!item.variantId) {
       throw new BadRequestException(
         `Ligne "${item.description}": B2B sans prix manuel requiert variantId (accord tarifaire)`,

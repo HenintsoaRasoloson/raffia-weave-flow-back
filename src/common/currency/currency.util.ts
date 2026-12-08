@@ -25,10 +25,6 @@ export function normalizeCurrency(
   return upper;
 }
 
-/**
- * Convertit un montant entre MGA et EUR.
- * Convention: eurToMgaRate = nombre d’Ariary pour 1 Euro.
- */
 export function convertAmount(
   amount: number,
   from: CurrencyCode,
@@ -60,7 +56,6 @@ export function roundMoney(value: number, decimals = 2): number {
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
 
-/** Decimal Prisma → number pour API. */
 export function decimalToNumber(value: unknown): number {
   if (typeof value === 'number') return value;
   if (value != null && typeof value === 'object' && 'toNumber' in value) {
@@ -73,10 +68,6 @@ function currencyUnit(currency: CurrencyCode): 'Ar' | '€' {
   return currency === 'MGA' ? 'Ar' : '€';
 }
 
-/**
- * Libellé monétaire lisible (jamais de compact « k€ »).
- * 170 000 Ar, pas 0,0 k€.
- */
 export function formatMoneyLabel(
   amount: number,
   currency: string = DEFAULT_CURRENCY,

@@ -1,3 +1,4 @@
+import { SalesOrderStatus } from '../../generated/prisma/client';
 import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -6,6 +7,7 @@ import {
   IsBoolean,
   IsDateString,
   IsIn,
+  IsEnum,
   IsInt,
   IsNumber,
   IsOptional,
@@ -15,7 +17,6 @@ import {
 } from 'class-validator';
 import { CreateProductDto } from '../../products/dto/create-product.dto';
 
-/** Nouveau modèle client créé à la volée lors de la commande (ownership forcé CLIENT). */
 export class CreateOrderClientProductDto extends OmitType(CreateProductDto, [
   'ownership',
   'ownerClientId',
@@ -98,37 +99,11 @@ export class CreateSalesOrderDto {
 
   @ApiPropertyOptional({
     example: 'TO_PROCESS',
-    enum: [
-      'QUOTE',
-      'TO_PROCESS',
-      'IN_PRODUCTION',
-      'PREPARING',
-      'SHIPPED',
-      'DELIVERED',
-      'INVOICED',
-      'CANCELLED',
-    ],
+    enum: SalesOrderStatus,
   })
   @IsOptional()
-  @IsIn([
-    'QUOTE',
-    'TO_PROCESS',
-    'IN_PRODUCTION',
-    'PREPARING',
-    'SHIPPED',
-    'DELIVERED',
-    'INVOICED',
-    'CANCELLED',
-  ])
-  status?:
-    | 'QUOTE'
-    | 'TO_PROCESS'
-    | 'IN_PRODUCTION'
-    | 'PREPARING'
-    | 'SHIPPED'
-    | 'DELIVERED'
-    | 'INVOICED'
-    | 'CANCELLED';
+  @IsEnum(SalesOrderStatus)
+  status?: SalesOrderStatus;
 
   @ApiProperty({ example: '2026-09-18T00:00:00.000Z' })
   @IsDateString()

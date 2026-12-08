@@ -2,11 +2,58 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { GedPathsService } from '../ged/ged-paths.service';
 import type { MinioService } from '../ged/minio.service';
 import type { PrismaService } from '../prisma/prisma.service';
+import { CompanyLogoStorageService } from './company-logo-storage.service';
+import { CompanyLogosService } from './company-logos.service';
+import { CompanyProfilesService } from './company-profiles.service';
+import { CompanySettingsRecordService } from './company-settings-record.service';
 import { CompanySettingsService } from './company-settings.service';
 
 jest.mock('../prisma/prisma.service', () => ({
   PrismaService: class PrismaService {},
 }));
+
+function buildService(
+  prisma: PrismaService,
+  minioService: MinioService,
+  gedPathsService: GedPathsService,
+  audit: never,
+  cache: never,
+) {
+  const record = new CompanySettingsRecordService(prisma, cache);
+  const storage = new CompanyLogoStorageService(minioService);
+  const logos = new CompanyLogosService(
+    prisma,
+    gedPathsService,
+    record,
+    storage,
+  );
+  const profiles = new CompanyProfilesService(
+    prisma,
+    gedPathsService,
+    audit,
+    record,
+    storage,
+  );
+  const settings = new CompanySettingsService(
+    prisma,
+    audit,
+    record,
+    logos,
+    profiles,
+    cache,
+  );
+  return {
+    getSettings: () => settings.getSettings(),
+    convertCurrency: (query: Parameters<typeof settings.convertCurrency>[0]) =>
+      settings.convertCurrency(query),
+    parseLogoKind: (raw: string) => logos.parseLogoKind(raw),
+    deleteLogo: (kind: string) => logos.delete(kind),
+    upsertLogo: (kind: string, file: Express.Multer.File, userId?: string) =>
+      logos.upsert(kind, file, userId),
+    resolveLogoDataUri: (kind?: Parameters<typeof logos.resolveDataUri>[0]) =>
+      logos.resolveDataUri(kind),
+  };
+}
 
 describe('CompanySettingsService', () => {
   const settingsRow = {
@@ -61,7 +108,7 @@ describe('CompanySettingsService', () => {
   } as unknown as GedPathsService;
 
   it('parseLogoKind rejects invalid kinds', () => {
-    const service = new CompanySettingsService(
+    const service = buildService(
       {} as PrismaService,
       minio,
       gedPaths,
@@ -101,7 +148,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minio,
       gedPaths,
@@ -142,7 +189,7 @@ describe('CompanySettingsService', () => {
       del: jest.fn(),
     };
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minio,
       gedPaths,
@@ -164,7 +211,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minio,
       gedPaths,
@@ -231,7 +278,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minio,
       gedPaths,
@@ -310,7 +357,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minioEnabled,
       gedPaths,
@@ -345,7 +392,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minio,
       gedPaths,
@@ -379,7 +426,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minio,
       gedPaths,
@@ -451,7 +498,7 @@ describe('CompanySettingsService', () => {
       },
     } as unknown as PrismaService;
 
-    const service = new CompanySettingsService(
+    const service = buildService(
       prisma,
       minioEnabled,
       gedPaths,

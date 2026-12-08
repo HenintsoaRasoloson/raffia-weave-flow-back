@@ -5,7 +5,6 @@ const SORT_ORDER_DESC = 'desc' as const;
 
 export type SortDirection = typeof SORT_ORDER_ASC | typeof SORT_ORDER_DESC;
 
-/** Resolve asc/desc from query; falls back to the provided default. */
 export function resolveSortDirection(
   sortOrder?: ListQueryDto['sortOrder'],
   defaultDirection: SortDirection = SORT_ORDER_DESC,
@@ -19,10 +18,6 @@ export function resolveSortDirection(
   return defaultDirection;
 }
 
-/**
- * Build a Prisma orderBy object from a whitelist.
- * Falls back to defaultField when sortBy is missing or not allowed.
- */
 export function resolveOrderBy<T extends string>(
   query: Pick<ListQueryDto, 'sortBy' | 'sortOrder'>,
   allowedFields: readonly T[],

@@ -51,7 +51,6 @@ export class GedPathsService {
     const normalizedOriginal = normalize(input.originalFileName);
     const { base, ext } = splitNameAndExt(normalizedOriginal);
 
-    // Keep object names readable in MinIO while guaranteeing uniqueness.
     const readableBase = [entityType, entityId, documentType, base]
       .filter(Boolean)
       .join('-')

@@ -1,3 +1,9 @@
+import { INVOICE_RECEIVABLE_STATUSES } from '../common/domain/invoice-status.constants';
+import { MS_PER_DAY } from '../common/time.constants';
+import { DEFAULT_CURRENCY } from '../common/currency/currency.constants';
+import { RECENT_ITEMS_LIMIT } from '../common/query/pagination.constants';
+import { BUDGET_HIGH_PRIORITY_VARIANCE_RATE } from './financial-tracking.constants';
+import { resolvePagination } from '../common/query/pagination.util';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { AuditService } from '../common/audit.service';
 import { buildFrenchTableTextWhere } from '../common/query/search.util';
@@ -145,7 +151,7 @@ export class FinancialTrackingService {
           label: dto.label.trim(),
           direction: dto.direction,
           amount: dto.amount,
-          currency: (dto.currency ?? 'MGA').toUpperCase(),
+          currency: (dto.currency ?? DEFAULT_CURRENCY).toUpperCase(),
           periodStart,
           periodEnd,
           ledgerCategoryId: dto.ledgerCategoryId,
@@ -237,7 +243,7 @@ export class FinancialTrackingService {
 
     const minVarianceRate = query.minVarianceRate ?? 0;
     const minVarianceAmount = query.minVarianceAmount ?? 0;
-    const limit = query.limit ?? 20;
+    const limit = query.limit ?? RECENT_ITEMS_LIMIT;
 
     const items = budgets.items
       .filter((budget) => budget.direction === 'EXPENSE')
@@ -295,7 +301,10 @@ export class FinancialTrackingService {
             ledgerCategoryId: item.ledgerCategory?.id ?? null,
           },
           actionUrl: '/financial-tracking',
-          priority: item.varianceRate >= 20 ? 'high' : 'normal',
+          priority:
+            item.varianceRate >= BUDGET_HIGH_PRIORITY_VARIANCE_RATE
+              ? 'high'
+              : 'normal',
         },
       );
     }
@@ -318,8 +327,7 @@ export class FinancialTrackingService {
   }
 
   async listLedgerEntries(query: ListLedgerEntriesQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const dateFilter = this.buildDateFilter(query.dateFrom, query.dateTo);
     const textWhere = await buildFrenchTableTextWhere(
       this.prisma,
@@ -351,8 +359,8 @@ export class FinancialTrackingService {
           purchaseOrder: { select: { id: true, orderNumber: true } },
         },
         orderBy: [{ entryDate: 'desc' }, { createdAt: 'desc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
+        skip,
+        take,
       }),
       this.prisma.ledgerEntry.count({ where }),
     ]);
@@ -375,7 +383,7 @@ export class FinancialTrackingService {
         label: dto.label.trim(),
         entryType: dto.entryType,
         amount: dto.amount,
-        currency: (dto.currency ?? 'MGA').toUpperCase(),
+        currency: (dto.currency ?? DEFAULT_CURRENCY).toUpperCase(),
         ledgerCategoryId: dto.ledgerCategoryId,
         clientId: dto.clientId,
         supplierId: dto.supplierId,
@@ -418,14 +426,14 @@ export class FinancialTrackingService {
     const asOf = query.asOf ? new Date(query.asOf) : new Date();
     const minDaysOverdue = query.minDaysOverdue ?? 1;
     const minOutstandingAmount = query.minOutstandingAmount ?? 0;
-    const limit = query.limit ?? 20;
+    const limit = query.limit ?? RECENT_ITEMS_LIMIT;
     const dueBefore = new Date(asOf);
     dueBefore.setDate(dueBefore.getDate() - minDaysOverdue);
 
     const overdueInvoices = await this.prisma.invoice.findMany({
       where: {
         dueDate: { lte: dueBefore },
-        status: { in: ['ISSUED', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'] },
+        status: { in: INVOICE_RECEIVABLE_STATUSES },
         ...(query.clientId ? { clientId: query.clientId } : {}),
       },
       orderBy: [{ dueDate: 'asc' }, { createdAt: 'asc' }],
@@ -536,6 +544,6 @@ export class FinancialTrackingService {
 
   private diffDays(later: Date, earlier: Date) {
     const diffMs = later.getTime() - earlier.getTime();
-    return Math.max(0, Math.floor(diffMs / (24 * 60 * 60 * 1000)));
+    return Math.max(0, Math.floor(diffMs / MS_PER_DAY));
   }
 }

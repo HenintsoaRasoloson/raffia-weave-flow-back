@@ -1,5 +1,6 @@
+import { ProductionStatus } from '../../generated/prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
 
 export class UpdateProductionProgressDto {
   @ApiProperty({ example: 72, minimum: 0, maximum: 100 })
@@ -10,11 +11,10 @@ export class UpdateProductionProgressDto {
 
   @ApiProperty({
     example: 'IN_PROGRESS',
-    enum: ['PLANNED', 'PREPARATION', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'],
+    enum: ProductionStatus,
     required: false,
   })
   @IsOptional()
-  @IsIn(['PLANNED', 'PREPARATION', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'])
-  status?:
-    'PLANNED' | 'PREPARATION' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  @IsEnum(ProductionStatus)
+  status?: ProductionStatus;
 }

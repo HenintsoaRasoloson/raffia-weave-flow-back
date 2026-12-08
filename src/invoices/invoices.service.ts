@@ -1,4 +1,9 @@
 import {
+  DEFAULT_TAX_RATE,
+  PERCENT_DIVISOR,
+} from '../common/domain/tax.constants';
+import { resolvePagination } from '../common/query/pagination.util';
+import {
   BadRequestException,
   Injectable,
   Logger,
@@ -54,8 +59,7 @@ export class InvoicesService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['invoiceNumber'],
@@ -87,8 +91,8 @@ export class InvoicesService {
             },
           },
           orderBy: resolveOrderBy(query, INVOICE_SORT_FIELDS, 'issueDate'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.invoice.count({ where }),
       ]);
@@ -215,8 +219,8 @@ export class InvoicesService {
     );
     const taxAmount = items.reduce((sum, item) => {
       const line = item.quantity * item.unitPriceHt;
-      const taxRate = item.taxRate ?? 20;
-      return sum + line * (taxRate / 100);
+      const taxRate = item.taxRate ?? DEFAULT_TAX_RATE;
+      return sum + line * (taxRate / PERCENT_DIVISOR);
     }, 0);
     const totalTtc = subtotalHt + taxAmount;
 
@@ -287,7 +291,7 @@ export class InvoicesService {
                 description: item.description,
                 quantity: item.quantity,
                 unitPriceHt: item.unitPriceHt,
-                taxRate: item.taxRate ?? 20,
+                taxRate: item.taxRate ?? DEFAULT_TAX_RATE,
                 lineTotalHt,
                 salesOrderItemId: item.salesOrderItemId,
                 productId: item.productId,
@@ -340,7 +344,6 @@ export class InvoicesService {
         );
     }
 
-    // Quand la proforma est créée, notifier le resp général pour qu'il l'envoie au client
     if (normalizedType === 'PROFORMA') {
       this.notificationsService
         .notifyRole('RESPONSABLE_GENERAL', {

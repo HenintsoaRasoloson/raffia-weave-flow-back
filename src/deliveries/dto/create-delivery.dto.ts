@@ -1,5 +1,6 @@
+import { DeliveryStatus } from '../../generated/prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
 
 export class CreateDeliveryDto {
   @ApiPropertyOptional({
@@ -36,31 +37,11 @@ export class CreateDeliveryDto {
 
   @ApiPropertyOptional({
     example: 'PLANNED',
-    enum: [
-      'PLANNED',
-      'PREPARING',
-      'IN_TRANSIT',
-      'DELIVERED',
-      'FAILED',
-      'RETURNED',
-    ],
+    enum: DeliveryStatus,
   })
   @IsOptional()
-  @IsIn([
-    'PLANNED',
-    'PREPARING',
-    'IN_TRANSIT',
-    'DELIVERED',
-    'FAILED',
-    'RETURNED',
-  ])
-  status?:
-    | 'PLANNED'
-    | 'PREPARING'
-    | 'IN_TRANSIT'
-    | 'DELIVERED'
-    | 'FAILED'
-    | 'RETURNED';
+  @IsEnum(DeliveryStatus)
+  status?: DeliveryStatus;
 
   @ApiPropertyOptional({ example: 'Livraison client B2B' })
   @IsOptional()

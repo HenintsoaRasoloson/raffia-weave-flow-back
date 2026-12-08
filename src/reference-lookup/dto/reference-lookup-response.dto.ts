@@ -1,11 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-/**
- * Contrats OpenAPI pour GET /reference-lookup.
- * Les agrégats principaux sont typés ; les sous-collections liées sont documentées
- * comme objets métier génériques (relations Prisma enrichies à la runtime).
- */
-
 export class ReferenceLookupEntitySummaryDto {
   @ApiProperty({ example: 'so123' })
   id!: string;

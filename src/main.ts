@@ -26,10 +26,6 @@ async function bootstrap() {
   app.use(helmet());
   app.use(requestIdMiddleware);
 
-  // CORS - bonnes pratiques:
-  // - pas de "*" en prod
-  // - liste blanche via variable d'env
-  // - credentials activé seulement si nécessaire (cookies/session)
   app.enableCors({
     origin: corsOriginDelegate,
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],

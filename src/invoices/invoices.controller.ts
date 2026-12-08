@@ -108,8 +108,6 @@ export class InvoicesController {
     return this.invoicesService.upsertTemplate(type, dto);
   }
 
-  // Static "document-templates" routes MUST stay above @Get(':id')
-  // otherwise Nest treats "document-templates" as an invoice id → data: null.
   @Get('document-templates')
   @UseGuards(AdminGuard)
   @ApiOperation({ summary: 'Lister les templates document de facture' })

@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
@@ -15,8 +16,7 @@ export class ColorsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textWhere = await buildFrenchTableTextWhere(
       this.prisma,
       'Color',
@@ -34,8 +34,8 @@ export class ColorsService {
         tx.color.findMany({
           where,
           orderBy: resolveOrderBy(query, COLOR_SORT_FIELDS, 'name', 'asc'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.color.count({ where }),
       ]);

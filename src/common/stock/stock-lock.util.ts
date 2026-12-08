@@ -14,10 +14,6 @@ type TxWithRaw = {
   ) => Promise<LockedComponentRow[]>;
 };
 
-/**
- * Lock component rows in stable id order to avoid deadlocks,
- * then return a map for stock checks / updates inside the same transaction.
- */
 export async function lockComponentsForUpdate(
   tx: TxWithRaw,
   componentIds: string[],

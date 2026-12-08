@@ -1,8 +1,13 @@
+import {
+  ProductStatus,
+  ProductSize,
+  ProductOwnership,
+} from '../../generated/prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
-  IsIn,
+  IsEnum,
   IsInt,
   IsNumber,
   IsOptional,
@@ -12,9 +17,9 @@ import {
 } from 'class-validator';
 
 class CreateProductVariantDto {
-  @ApiPropertyOptional({ enum: ['PM', 'MM', 'GM'], example: 'GM' })
+  @ApiPropertyOptional({ enum: ProductSize, example: 'GM' })
   @IsOptional()
-  @IsIn(['PM', 'MM', 'GM'])
+  @IsEnum(ProductSize)
   size?: 'PM' | 'MM' | 'GM';
 
   @ApiPropertyOptional({ example: 'clx-color-id' })
@@ -85,11 +90,11 @@ export class CreateProductDto {
 
   @ApiPropertyOptional({
     example: 'ACTIVE',
-    enum: ['ACTIVE', 'LOW_STOCK', 'OUT_OF_STOCK', 'ARCHIVED'],
+    enum: ProductStatus,
   })
   @IsOptional()
-  @IsIn(['ACTIVE', 'LOW_STOCK', 'OUT_OF_STOCK', 'ARCHIVED'])
-  status?: 'ACTIVE' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'ARCHIVED';
+  @IsEnum(ProductStatus)
+  status?: ProductStatus;
 
   @ApiPropertyOptional({ example: 'Produit iconique atelier' })
   @IsOptional()
@@ -98,13 +103,13 @@ export class CreateProductDto {
 
   @ApiPropertyOptional({
     example: 'COMPANY',
-    enum: ['COMPANY', 'CLIENT'],
+    enum: ProductOwnership,
     default: 'COMPANY',
     description:
       "COMPANY = produit entreprise (catalogue). CLIENT = modèle privé d'un client (hors catalogue).",
   })
   @IsOptional()
-  @IsIn(['COMPANY', 'CLIENT'])
+  @IsEnum(ProductOwnership)
   ownership?: 'COMPANY' | 'CLIENT';
 
   @ApiPropertyOptional({

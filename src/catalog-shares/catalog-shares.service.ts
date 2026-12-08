@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import {
   Injectable,
   NotFoundException,
@@ -71,8 +72,7 @@ export class CatalogSharesService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['title', 'token'],
@@ -102,8 +102,8 @@ export class CatalogSharesService {
             CATALOG_SHARE_SORT_FIELDS,
             'createdAt',
           ),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.catalogShare.count({ where }),
       ]);

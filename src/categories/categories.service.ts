@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
@@ -15,8 +16,7 @@ export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textWhere = await buildFrenchTableTextWhere(
       this.prisma,
       'Category',
@@ -33,8 +33,8 @@ export class CategoriesService {
         tx.category.findMany({
           where,
           orderBy: resolveOrderBy(query, CATEGORY_SORT_FIELDS, 'createdAt'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.category.count({ where }),
       ]);

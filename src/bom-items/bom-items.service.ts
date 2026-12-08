@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { AuditService } from '../common/audit.service';
@@ -22,8 +23,7 @@ export class BomItemsService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       relations: [
@@ -49,8 +49,8 @@ export class BomItemsService {
             color: true,
           },
           orderBy: resolveOrderBy(query, BOM_ITEM_SORT_FIELDS, 'createdAt'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.bomItem.count({ where }),
       ]);

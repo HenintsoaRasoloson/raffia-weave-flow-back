@@ -1,3 +1,5 @@
+import type { CompanyLogoKind } from '../generated/prisma/client';
+
 export const DEFAULT_COMPANY_NAME = 'Atelier Raphia';
 
 export {
@@ -6,7 +8,6 @@ export {
   SUPPORTED_CURRENCIES,
 } from '../common/currency/currency.constants';
 
-/** Kinds exposés en API (path param / JSON). */
 export const COMPANY_LOGO_KINDS = [
   'primary',
   'app',
@@ -16,7 +17,6 @@ export const COMPANY_LOGO_KINDS = [
 
 export type CompanyLogoKindParam = (typeof COMPANY_LOGO_KINDS)[number];
 
-/** documentType GED pour chaque slot (immutable naming). */
 export const COMPANY_LOGO_GED_DOCUMENT_TYPE: Record<
   CompanyLogoKindParam,
   string
@@ -33,4 +33,21 @@ export const COMPANY_LOGO_ALLOWED_MIME_TYPES = [
   'image/webp',
 ] as const;
 
-export const COMPANY_LOGO_MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024;
+export const BYTES_PER_MEGABYTE = 1024 * 1024;
+export const COMPANY_LOGO_MAX_FILE_SIZE_BYTES = 2 * BYTES_PER_MEGABYTE;
+export const COMPANY_LOGO_PREVIEW_URL_TTL_SECONDS = 3600;
+export const LOCAL_GED_STORAGE_SEGMENTS = ['uploads', 'ged'] as const;
+
+export const KIND_TO_PRISMA: Record<CompanyLogoKindParam, CompanyLogoKind> = {
+  primary: 'PRIMARY',
+  app: 'APP',
+  invoice: 'INVOICE',
+  email: 'EMAIL',
+};
+
+export const PRISMA_TO_KIND: Record<CompanyLogoKind, CompanyLogoKindParam> = {
+  PRIMARY: 'primary',
+  APP: 'app',
+  INVOICE: 'invoice',
+  EMAIL: 'email',
+};

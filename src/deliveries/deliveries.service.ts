@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import {
   BadRequestException,
   ConflictException,
@@ -5,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
-import { DeliveryStatus } from '../generated/prisma/client';
+import { DeliveryStatus, ProductionStatus } from '../generated/prisma/client';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { enumWhere } from '../common/prisma/enum-filter.util';
 import {
@@ -43,8 +44,7 @@ export class DeliveriesService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['deliveryNumber', 'carrier', 'trackingCode'],
@@ -66,8 +66,8 @@ export class DeliveriesService {
           where,
           include: { client: true, salesOrder: true },
           orderBy: resolveOrderBy(query, DELIVERY_SORT_FIELDS, 'createdAt'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.delivery.count({ where }),
       ]);
@@ -252,14 +252,12 @@ export class DeliveriesService {
       include: { salesOrder: true, client: true },
     });
 
-    // Passer la commande client en DELIVERED automatiquement
     if (delivery.salesOrderId) {
       await this.salesOrdersService
         .updateStatus(delivery.salesOrderId, { status: 'DELIVERED' })
         .catch(() => undefined);
     }
 
-    // Notifier tous les rôles concernés
     await this.notificationsService
       .notifyRoles(['GERANT', 'RESPONSABLE_GENERAL', 'RESPONSABLE_LIVRAISON'], {
         type: 'delivery_completed',
@@ -287,7 +285,7 @@ export class DeliveriesService {
     const pending = await this.prisma.productionOrder.findMany({
       where: {
         salesOrderId,
-        status: { not: 'CANCELLED' },
+        status: { not: ProductionStatus.CANCELLED },
         qualityApproved: false,
       },
       select: { orderNumber: true },

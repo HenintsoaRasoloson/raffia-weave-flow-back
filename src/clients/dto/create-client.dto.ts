@@ -1,6 +1,8 @@
+import { ClientStatus, ClientLegalForm } from '../../generated/prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEmail,
+  IsEnum,
   IsIn,
   IsNotEmpty,
   IsOptional,
@@ -24,22 +26,22 @@ export class CreateClientDto {
 
   @ApiPropertyOptional({
     example: 'COMPANY',
-    enum: ['INDIVIDUAL', 'COMPANY'],
+    enum: ClientLegalForm,
     default: 'INDIVIDUAL',
     description:
       'INDIVIDUAL = personne physique, COMPANY = personne morale / entreprise',
   })
   @IsOptional()
-  @IsIn(['INDIVIDUAL', 'COMPANY'])
+  @IsEnum(ClientLegalForm)
   legalForm?: 'INDIVIDUAL' | 'COMPANY';
 
   @ApiPropertyOptional({
     example: 'ACTIVE',
-    enum: ['ACTIVE', 'PROSPECT', 'LOYAL', 'INACTIVE'],
+    enum: ClientStatus,
   })
   @IsOptional()
-  @IsIn(['ACTIVE', 'PROSPECT', 'LOYAL', 'INACTIVE'])
-  status?: 'ACTIVE' | 'PROSPECT' | 'LOYAL' | 'INACTIVE';
+  @IsEnum(ClientStatus)
+  status?: ClientStatus;
 
   @ApiPropertyOptional({
     example: 'achats@galerieslafayette.fr',

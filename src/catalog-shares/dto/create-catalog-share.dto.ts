@@ -1,9 +1,10 @@
+import { CatalogShareStatus } from '../../generated/prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
   IsDateString,
-  IsIn,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -47,8 +48,8 @@ export class CreateCatalogShareDto {
   @Min(1)
   maxViewCount?: number;
 
-  @ApiPropertyOptional({ enum: ['ACTIVE', 'EXPIRED', 'REVOKED'] })
+  @ApiPropertyOptional({ enum: CatalogShareStatus })
   @IsOptional()
-  @IsIn(['ACTIVE', 'EXPIRED', 'REVOKED'])
-  status?: 'ACTIVE' | 'EXPIRED' | 'REVOKED';
+  @IsEnum(CatalogShareStatus)
+  status?: CatalogShareStatus;
 }

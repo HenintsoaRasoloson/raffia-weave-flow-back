@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import { ComponentOrigin } from '../generated/prisma/client';
@@ -24,8 +25,7 @@ export class ComponentsService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['ref', 'name'],
@@ -43,8 +43,8 @@ export class ComponentsService {
           where,
           include: { supplier: true },
           orderBy: resolveOrderBy(query, COMPONENT_SORT_FIELDS, 'createdAt'),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.component.count({ where }),
       ]);

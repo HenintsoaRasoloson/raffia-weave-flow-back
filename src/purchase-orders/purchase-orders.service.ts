@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import {
   BadRequestException,
   Injectable,
@@ -39,8 +40,7 @@ export class PurchaseOrdersService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['orderNumber'],
@@ -65,8 +65,8 @@ export class PurchaseOrdersService {
             PURCHASE_ORDER_SORT_FIELDS,
             'orderDate',
           ),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.purchaseOrder.count({ where }),
       ]);

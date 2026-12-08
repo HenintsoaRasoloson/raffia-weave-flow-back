@@ -1,3 +1,8 @@
+import {
+  INVOICE_RECEIVABLE_STATUSES,
+  isInvoiceReceivable,
+} from '../common/domain/invoice-status.constants';
+import { RECENT_ITEMS_LIMIT } from '../common/query/pagination.constants';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FinancialOverviewQueryDto } from './dto/financial-overview-query.dto';
@@ -119,7 +124,7 @@ export class FinancialOverviewService {
       this.prisma.invoice.findMany({
         where: {
           dueDate: { lt: now },
-          status: { in: ['ISSUED', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'] },
+          status: { in: INVOICE_RECEIVABLE_STATUSES },
           ...clientWhere,
         },
         orderBy: { dueDate: 'asc' },
@@ -137,7 +142,7 @@ export class FinancialOverviewService {
       this.prisma.invoice.findMany({
         where: {
           dueDate: { gte: now, lte: horizonDate },
-          status: { in: ['ISSUED', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'] },
+          status: { in: INVOICE_RECEIVABLE_STATUSES },
           ...clientWhere,
         },
         select: {
@@ -414,7 +419,7 @@ export class FinancialOverviewService {
           invoice: { clientId },
         },
         orderBy: { paidAt: 'desc' },
-        take: 20,
+        take: RECENT_ITEMS_LIMIT,
         select: {
           id: true,
           amount: true,
@@ -427,7 +432,7 @@ export class FinancialOverviewService {
       this.prisma.ledgerEntry.findMany({
         where: { clientId },
         orderBy: [{ entryDate: 'desc' }, { createdAt: 'desc' }],
-        take: 20,
+        take: RECENT_ITEMS_LIMIT,
         select: {
           id: true,
           entryDate: true,
@@ -455,9 +460,7 @@ export class FinancialOverviewService {
       (invoice) =>
         invoice.dueDate &&
         invoice.dueDate < now &&
-        ['ISSUED', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'].includes(
-          invoice.status,
-        ),
+        isInvoiceReceivable(invoice.status),
     );
     const overdueAmount = sum(
       overdueInvoices.map(

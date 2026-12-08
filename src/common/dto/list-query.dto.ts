@@ -1,3 +1,8 @@
+import {
+  DEFAULT_PAGE,
+  DEFAULT_PAGE_SIZE,
+  MAX_PAGE_SIZE,
+} from '../query/pagination.constants';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { normalizeEnumParam, trimQueryValue } from '../query/search.util';
@@ -21,15 +26,19 @@ export class ListQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number = 1;
+  page?: number = DEFAULT_PAGE;
 
-  @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({
+    default: DEFAULT_PAGE_SIZE,
+    minimum: 1,
+    maximum: MAX_PAGE_SIZE,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(100)
-  pageSize?: number = 20;
+  @Max(MAX_PAGE_SIZE)
+  pageSize?: number = DEFAULT_PAGE_SIZE;
 
   @ApiPropertyOptional({ description: 'Recherche textuelle' })
   @IsOptional()

@@ -1,3 +1,5 @@
+import { DEFAULT_CURRENCY } from '../common/currency/currency.constants';
+import { LARGE_PAYMENT_NOTIFICATION_THRESHOLD } from './invoice.constants';
 import {
   BadRequestException,
   Injectable,
@@ -155,7 +157,7 @@ export class InvoicePaymentsService {
           label: `Encaissement facture ${invoice.invoiceNumber}`,
           entryType: 'INCOME',
           amount: dto.amount,
-          currency: invoice.currency ?? 'MGA',
+          currency: invoice.currency ?? DEFAULT_CURRENCY,
           ledgerCategoryId: category.id,
           clientId: invoice.clientId,
           salesOrderId: invoice.salesOrderId,
@@ -195,15 +197,15 @@ export class InvoicePaymentsService {
             paidAmount: { before: alreadyPaid, after: newPaidAmount },
             paymentMethod: { after: dto.paymentMethod },
           },
-          details: `${dto.amount} ${invoice.currency ?? 'MGA'} par ${dto.paymentMethod}`,
+          details: `${dto.amount} ${invoice.currency ?? DEFAULT_CURRENCY} par ${dto.paymentMethod}`,
         });
       }
 
-      if (dto.amount > 5000) {
+      if (dto.amount > LARGE_PAYMENT_NOTIFICATION_THRESHOLD) {
         await this.notificationsService.notifyRole('GERANT', {
           type: 'large_payment_received',
           title: '💰 Paiement important reçu',
-          message: `${dto.amount.toFixed(2)} ${updated.currency ?? 'MGA'} - Facture ${updated.invoiceNumber}`,
+          message: `${dto.amount.toFixed(2)} ${updated.currency ?? DEFAULT_CURRENCY} - Facture ${updated.invoiceNumber}`,
           data: {
             invoiceId: id,
             amount: dto.amount,
@@ -220,7 +222,7 @@ export class InvoicePaymentsService {
         {
           type: 'payment_recorded',
           title: '📝 Paiement enregistré',
-          message: `${dto.amount.toFixed(2)} ${updated.currency ?? 'MGA'} - ${updated.invoiceNumber}`,
+          message: `${dto.amount.toFixed(2)} ${updated.currency ?? DEFAULT_CURRENCY} - ${updated.invoiceNumber}`,
           data: {
             invoiceId: id,
             amount: dto.amount,
@@ -235,7 +237,7 @@ export class InvoicePaymentsService {
           .notifyRoles(['GERANT', 'RESPONSABLE_GENERAL'], {
             type: 'invoice_fully_paid',
             title: '✅ Facture intégralement payée',
-            message: `${updated.invoiceNumber} (${newPaidAmount.toFixed(2)} ${updated.currency ?? 'MGA'})`,
+            message: `${updated.invoiceNumber} (${newPaidAmount.toFixed(2)} ${updated.currency ?? DEFAULT_CURRENCY})`,
             data: { invoiceId: id, totalAmount: newPaidAmount },
             actionUrl: `/invoices/${id}`,
           })

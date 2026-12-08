@@ -6,7 +6,6 @@ export const ROLES_KEY = 'roles';
 
 export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);
 
-/** JWT authentifié + rôle autorisé (isAdmin bypass). */
 export function RolesAllowed(...roles: UserRole[]) {
   return applyDecorators(Roles(...roles), UseGuards(RolesGuard));
 }

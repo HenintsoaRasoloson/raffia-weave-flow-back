@@ -6,7 +6,6 @@ import { NotificationsService } from './notifications.service';
 
 @Module({
   imports: [
-    // Same access secret as HTTP JWT auth (was JWT_SECRET / your-secret-key)
     JwtModule.registerAsync({
       useFactory: () => ({
         secret: getAuthConfig().accessTokenSecret,

@@ -16,7 +16,6 @@ export type InsensitiveEqualsFilter = {
   mode: 'insensitive';
 };
 
-/** Trim and collapse internal whitespace for query params. */
 export function trimQueryValue(value: unknown): string | undefined {
   if (value === undefined || value === null) {
     return undefined;
@@ -26,23 +25,19 @@ export function trimQueryValue(value: unknown): string | undefined {
   return normalized.length > 0 ? normalized : undefined;
 }
 
-/** Escape SQL LIKE wildcards used by Prisma `contains` filters. */
 export function escapeLikePattern(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
-/** Prepare a user search term for safe, accent-aware lookups. */
 export function prepareSearchTerm(value: unknown): string | undefined {
   const trimmed = trimQueryValue(value);
   return trimmed ? escapeLikePattern(trimmed) : undefined;
 }
 
-/** Fold French diacritics for enum / code normalization. */
 export function foldDiacritics(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-/** Normalize enum-like query params (status, type, etc.). */
 export function normalizeEnumParam(value: unknown): string | undefined {
   const trimmed = trimQueryValue(value);
   if (!trimmed) {
@@ -82,10 +77,6 @@ function foldFrenchSql(columnSql: Prisma.Sql, pattern: string): Prisma.Sql {
   return Prisma.sql`translate(lower(${columnSql}), ${FRENCH_ACCENT_FROM}, ${FRENCH_ACCENT_TO}) LIKE translate(lower(${pattern}), ${FRENCH_ACCENT_FROM}, ${FRENCH_ACCENT_TO})`;
 }
 
-/**
- * Accent- and case-insensitive text search on one table.
- * Returns matching row ids; empty array means no match.
- */
 export async function resolveFrenchTextSearchIds(
   prisma: PrismaService,
   table: string,
@@ -111,7 +102,6 @@ export async function resolveFrenchTextSearchIds(
   return rows.map((row) => row.id);
 }
 
-/** Build an OR filter for scalar fields + optional related tables. */
 export async function buildFrenchTextSearchOr(
   prisma: PrismaService,
   input: {
@@ -154,7 +144,6 @@ export async function buildFrenchTextSearchOr(
   return or;
 }
 
-/** Apply accent-insensitive search on columns of a single table. */
 export async function buildFrenchTableTextWhere(
   prisma: PrismaService,
   table: string,

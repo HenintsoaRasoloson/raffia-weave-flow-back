@@ -1,3 +1,4 @@
+import { InvoiceStatus, InvoiceType } from '../../generated/prisma/client';
 import { SUPPORTED_CURRENCIES } from '../../common/currency/currency.constants';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -5,6 +6,7 @@ import {
   IsArray,
   IsDateString,
   IsIn,
+  IsEnum,
   IsInt,
   IsNumber,
   IsOptional,
@@ -62,41 +64,18 @@ export class CreateInvoiceDto {
 
   @ApiProperty({
     example: 'FINAL',
-    enum: ['PROFORMA', 'DEPOSIT', 'INTERMEDIATE', 'FINAL', 'CREDIT_NOTE'],
+    enum: InvoiceType,
   })
-  @IsIn(['PROFORMA', 'DEPOSIT', 'INTERMEDIATE', 'FINAL', 'CREDIT_NOTE'])
+  @IsEnum(InvoiceType)
   type!: 'PROFORMA' | 'DEPOSIT' | 'INTERMEDIATE' | 'FINAL' | 'CREDIT_NOTE';
 
   @ApiPropertyOptional({
     example: 'ISSUED',
-    enum: [
-      'DRAFT',
-      'ISSUED',
-      'SENT',
-      'PAID',
-      'PARTIALLY_PAID',
-      'OVERDUE',
-      'CANCELLED',
-    ],
+    enum: InvoiceStatus,
   })
   @IsOptional()
-  @IsIn([
-    'DRAFT',
-    'ISSUED',
-    'SENT',
-    'PAID',
-    'PARTIALLY_PAID',
-    'OVERDUE',
-    'CANCELLED',
-  ])
-  status?:
-    | 'DRAFT'
-    | 'ISSUED'
-    | 'SENT'
-    | 'PAID'
-    | 'PARTIALLY_PAID'
-    | 'OVERDUE'
-    | 'CANCELLED';
+  @IsEnum(InvoiceStatus)
+  status?: InvoiceStatus;
 
   @ApiProperty({ example: 'clx-client-id' })
   @IsString()

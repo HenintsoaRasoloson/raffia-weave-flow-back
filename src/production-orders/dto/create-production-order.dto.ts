@@ -1,7 +1,8 @@
+import { ProductionStatus } from '../../generated/prisma/client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDateString,
-  IsIn,
+  IsEnum,
   IsInt,
   IsOptional,
   IsString,
@@ -44,12 +45,11 @@ export class CreateProductionOrderDto {
 
   @ApiPropertyOptional({
     example: 'PLANNED',
-    enum: ['PLANNED', 'PREPARATION', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'],
+    enum: ProductionStatus,
   })
   @IsOptional()
-  @IsIn(['PLANNED', 'PREPARATION', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'])
-  status?:
-    'PLANNED' | 'PREPARATION' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+  @IsEnum(ProductionStatus)
+  status?: ProductionStatus;
 
   @ApiPropertyOptional({ example: '2026-09-12T00:00:00.000Z' })
   @IsOptional()

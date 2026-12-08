@@ -1,7 +1,3 @@
-/**
- * Jest-safe stand-in for `src/generated/prisma/client`.
- * Avoids loading the real client (import.meta + Prisma ESM runtime).
- */
 export * from '../../src/generated/prisma/enums';
 export * as $Enums from '../../src/generated/prisma/enums';
 

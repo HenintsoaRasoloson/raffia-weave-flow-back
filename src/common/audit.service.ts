@@ -15,9 +15,6 @@ export interface AuditLogInput {
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Best-effort audit write: never fails the business operation.
-   */
   async log(input: AuditLogInput): Promise<void> {
     try {
       await this.prisma.auditLog.create({

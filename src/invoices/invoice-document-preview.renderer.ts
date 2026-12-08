@@ -23,7 +23,6 @@ export type InvoiceDocumentPreviewData = {
   cgvText: string;
   phone?: string;
   email?: string;
-  /** Data-URI du logo facture résolu (override invoice → primary), sinon null. */
   logoDataUri: string | null;
   clientName: string;
   clientAddress: string;

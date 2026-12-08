@@ -10,12 +10,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { corsOriginDelegate } from '../common/cors.util';
 import { NotificationsService } from './notifications.service';
 
-/**
- * WebSocket Gateway pour notifications temps réel
- * - Auth JWT obligatoire au handshake (auth.token ou Authorization)
- * - CORS aligné sur CORS_ORIGINS
- * - Rooms par rôle après authentification
- */
 type SocketAuthData = { userId?: string; role?: string; email?: string };
 
 @WebSocketGateway({
@@ -53,9 +47,6 @@ export class NotificationsGateway
     this.notificationsService.unregisterClient(client.id);
   }
 
-  /**
-   * Ré-authentification / refresh token sans reconnect complet.
-   */
   @SubscribeMessage('authenticate')
   handleAuthenticate(client: Socket, payload: { token: string }) {
     try {

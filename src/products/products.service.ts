@@ -1,3 +1,5 @@
+import { REFERENCE_GENERATION_MAX_ATTEMPTS } from './product-reference.constants';
+import { resolvePagination } from '../common/query/pagination.util';
 import {
   BadRequestException,
   Injectable,
@@ -51,8 +53,7 @@ export class ProductsService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const includeVariants = query.includeVariants ?? false;
     const compactFields = query.fields === 'compact';
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
@@ -72,8 +73,8 @@ export class ProductsService {
       const baseQuery = {
         where,
         orderBy: resolveOrderBy(query, PRODUCT_SORT_FIELDS, 'createdAt'),
-        skip: (page - 1) * pageSize,
-        take: pageSize,
+        skip,
+        take,
       };
 
       const [items, total] = await Promise.all([
@@ -431,10 +432,6 @@ export class ProductsService {
     return created;
   }
 
-  /**
-   * Crée un produit dans une transaction externe (ex. création de commande
-   * avec nouveau modèle client).
-   */
   async createInTransaction(
     tx: PrismaTransactionClient,
     dto: CreateProductDto,
@@ -663,7 +660,6 @@ export class ProductsService {
     return this.prisma.product.delete({ where: { id } });
   }
 
-  /** Vérifie que des produits sont bien des produits entreprise (catalogue). */
   async assertCompanyOwnedProductIds(
     productIds: string[],
     tx?: PrismaTransactionClient,
@@ -827,7 +823,7 @@ export class ProductsService {
     const prefix = this.getCategoryRefPrefix(category);
     const length = this.normalizeRefSequenceLength(category.refSequenceLength);
 
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < REFERENCE_GENERATION_MAX_ATTEMPTS; i++) {
       const updatedCategory = await tx.category.update({
         where: { id: category.id },
         data: { refNextSequence: { increment: 1 } },

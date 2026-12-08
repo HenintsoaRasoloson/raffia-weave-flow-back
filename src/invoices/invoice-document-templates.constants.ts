@@ -12,7 +12,6 @@ export const INVOICE_DOCUMENT_TYPES = Object.values(InvoiceType);
 
 export type InvoiceDocumentTypeValue = (typeof INVOICE_DOCUMENT_TYPES)[number];
 
-/** Placeholders autorisés dans les textes libres du template document. */
 export const INVOICE_DOCUMENT_PLACEHOLDERS = [
   'companyName',
   'invoiceNumber',

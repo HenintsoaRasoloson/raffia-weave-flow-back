@@ -3,7 +3,6 @@ export type DateRangeFilter = {
   lte?: Date;
 };
 
-/** Build an optional Prisma date range from ISO query params. */
 export function buildDateRangeFilter(
   dateFrom?: string,
   dateTo?: string,
@@ -18,7 +17,6 @@ export function buildDateRangeFilter(
   };
 }
 
-/** Apply a date range on a named field when present. */
 export function dateFieldWhere<K extends string>(
   field: K,
   dateFrom?: string,
@@ -32,7 +30,6 @@ export function dateFieldWhere<K extends string>(
   return { [field]: range } as Partial<Record<K, DateRangeFilter>>;
 }
 
-/** Optional exact id equality filter. */
 export function optionalEquals<K extends string>(
   field: K,
   value?: string,

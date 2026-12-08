@@ -141,10 +141,6 @@ export class InvoiceDocumentTemplatesService {
     return { html };
   }
 
-  /**
-   * Résolution post-MVP à brancher sur l’émission PDF.
-   * Ordre: défaut typé → défaut global (invoiceType null) → null (layout système).
-   */
   async resolveDocumentTemplate(
     invoiceType: InvoiceDocumentTypeValue,
   ): Promise<InvoiceDocumentTemplateResponseDto | null> {

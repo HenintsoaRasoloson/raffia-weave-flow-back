@@ -1,4 +1,3 @@
-// src/dashboard/dto/dashboard.dto.ts
 export class KpiDto {
   label: string;
   value: string;

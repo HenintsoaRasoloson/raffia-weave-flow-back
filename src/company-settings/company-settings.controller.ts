@@ -34,6 +34,8 @@ import {
   COMPANY_LOGO_ALLOWED_MIME_TYPES,
   COMPANY_LOGO_MAX_FILE_SIZE_BYTES,
 } from './company-settings.constants';
+import { CompanyLogosService } from './company-logos.service';
+import { CompanyProfilesService } from './company-profiles.service';
 import { CompanySettingsService } from './company-settings.service';
 import {
   CompanyLogoResponseDto,
@@ -58,6 +60,8 @@ import { UpdateCompanySettingsDto } from './dto/update-company-settings.dto';
 export class CompanySettingsController {
   constructor(
     private readonly companySettingsService: CompanySettingsService,
+    private readonly profilesService: CompanyProfilesService,
+    private readonly logosService: CompanyLogosService,
   ) {}
 
   @Get()
@@ -109,7 +113,7 @@ export class CompanySettingsController {
     @Body() dto: CreateCompanyProfileDto,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.createProfile(dto, user.sub);
+    return this.profilesService.create(dto, user.sub);
   }
 
   @Patch('profiles/:id')
@@ -121,7 +125,7 @@ export class CompanySettingsController {
     @Body() dto: UpdateCompanyProfileDto,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.updateProfile(id, dto, user.sub);
+    return this.profilesService.update(id, dto, user.sub);
   }
 
   @Post('profiles/:id/default')
@@ -134,7 +138,7 @@ export class CompanySettingsController {
     @Param('id') id: string,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.setDefaultProfile(id, user.sub);
+    return this.profilesService.setDefault(id, user.sub);
   }
 
   @Delete('profiles/:id')
@@ -153,7 +157,7 @@ export class CompanySettingsController {
     @Param('id') id: string,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.deleteProfile(id, user.sub);
+    return this.profilesService.remove(id, user.sub);
   }
 
   @Post('profiles/:id/logo')
@@ -182,7 +186,7 @@ export class CompanySettingsController {
     @UploadedFile() file: Express.Multer.File,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.upsertProfileLogo(id, file, user.sub);
+    return this.profilesService.upsertLogo(id, file, user.sub);
   }
 
   @Get('profiles/:id/logo')
@@ -191,7 +195,7 @@ export class CompanySettingsController {
     @Param('id') id: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const logo = await this.companySettingsService.getProfileLogoBinary(id);
+    const logo = await this.profilesService.getLogoBinary(id);
     res.setHeader('Content-Type', logo.mimeType);
     res.setHeader(
       'Content-Disposition',
@@ -208,7 +212,7 @@ export class CompanySettingsController {
     @Param('id') id: string,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.deleteProfileLogo(id, user.sub);
+    return this.profilesService.deleteLogo(id, user.sub);
   }
 
   @Post('logos/:kind')
@@ -246,7 +250,7 @@ export class CompanySettingsController {
     @UploadedFile() file: Express.Multer.File,
     @CurrentUser() user: JwtAccessPayload,
   ) {
-    return this.companySettingsService.upsertLogo(kind, file, user.sub);
+    return this.logosService.upsert(kind, file, user.sub);
   }
 
   @Get('logos/:kind')
@@ -261,7 +265,7 @@ export class CompanySettingsController {
     @Param('kind') kind: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const logo = await this.companySettingsService.getLogoBinary(kind);
+    const logo = await this.logosService.getBinary(kind);
     res.setHeader('Content-Type', logo.mimeType);
     res.setHeader(
       'Content-Disposition',
@@ -284,7 +288,7 @@ export class CompanySettingsController {
     @Param('kind') kind: string,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
-    const logo = await this.companySettingsService.resolveLogoBinary(kind);
+    const logo = await this.logosService.resolveBinary(kind);
     if (!logo) {
       throw new NotFoundException(
         `Aucun logo resolu pour le canal « ${kind} »`,
@@ -309,6 +313,6 @@ export class CompanySettingsController {
     type: DeleteCompanyLogoResponseDto,
   })
   deleteLogo(@Param('kind') kind: string) {
-    return this.companySettingsService.deleteLogo(kind);
+    return this.logosService.delete(kind);
   }
 }

@@ -1,3 +1,4 @@
+import { resolvePagination } from '../common/query/pagination.util';
 import {
   BadRequestException,
   Injectable,
@@ -82,8 +83,7 @@ export class ProductionOrdersService {
   ) {}
 
   async findAll(query: ListQueryDto) {
-    const page = query.page ?? 1;
-    const pageSize = query.pageSize ?? 20;
+    const { page, pageSize, skip, take } = resolvePagination(query);
     const textOr = await buildFrenchTextSearchOr(this.prisma, {
       term: query.q,
       scalarFields: ['orderNumber'],
@@ -109,8 +109,8 @@ export class ProductionOrdersService {
             PRODUCTION_ORDER_SORT_FIELDS,
             'createdAt',
           ),
-          skip: (page - 1) * pageSize,
-          take: pageSize,
+          skip,
+          take,
         }),
         tx.productionOrder.count({ where }),
       ]);
@@ -224,7 +224,6 @@ export class ProductionOrdersService {
       });
     });
 
-    // Passer la commande client en IN_PRODUCTION automatiquement
     if (dto.salesOrderId) {
       await this.salesOrdersService
         .updateStatus(dto.salesOrderId, { status: 'IN_PRODUCTION' }, userId)
@@ -807,7 +806,6 @@ export class ProductionOrdersService {
       });
     }
 
-    // Notifier que le produit est prêt pour livraison
     await this.notificationsService.notifyRole('RESPONSABLE_LIVRAISON', {
       type: 'production_ready_for_delivery',
       title: '✅ Produit prêt pour livraison',
@@ -820,7 +818,6 @@ export class ProductionOrdersService {
       priority: 'normal',
     });
 
-    // Notifier aussi le gérant
     await this.notificationsService
       .notifyRole('GERANT', {
         type: 'production_completed',
